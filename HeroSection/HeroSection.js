@@ -13,28 +13,21 @@
 
 import { HERO_CONFIG } from './hero.config.js';
 import { EyeTracker } from './EyeTracker.js';
-import { VoiceWelcomeController } from './VoiceWelcomeController.js';
 
 export class HeroSection {
     constructor() {
         this.heroEl = document.getElementById('hero');
         this.canvasEl = document.getElementById('hero-portrait-canvas');
-        this.portraitStageEl = document.getElementById('hero-portrait-stage');
-        this.portraitVideoEl = document.getElementById('hero-portrait-video');
         this.portraitWrap = document.getElementById('towering-portrait-wrap');
         this.wordmark = document.getElementById('towering-wordmark');
         this.spotlightEl = document.getElementById('hero-cursor-spotlight');
 
         this.eyeTracker = null;
-        this.voiceWelcome = null;
         this.roleIndex = 0;
         this.charIndex = 0;
         this.isDeleting = false;
         this.typeSpeed = 70;
         this.roleTimer = null;
-        this.spotlightRafId = null;
-
-        this.boundOnPageHide = () => this.destroy();
 
         this.init();
     }
@@ -69,20 +62,6 @@ export class HeroSection {
 
         // 7. Initialize Scroll Indicator
         this.initScrollIndicator();
-
-        // 8. Initialize Voice Welcome & Lip-Sync Engine
-        this.voiceWelcome = new VoiceWelcomeController({
-            eyeTracker: this.eyeTracker,
-            portraitStageEl: this.portraitStageEl,
-            videoEl: this.portraitVideoEl,
-            controlsEl: document.getElementById('hero-voice-controls'),
-            replayBtnEl: document.getElementById('btn-voice-replay'),
-            muteBtnEl: document.getElementById('btn-voice-mute'),
-            statusLabelEl: document.getElementById('voice-welcome-label'),
-            config: HERO_CONFIG.voiceWelcome
-        });
-
-        window.addEventListener('pagehide', this.boundOnPageHide);
     }
 
     /**
@@ -209,7 +188,6 @@ export class HeroSection {
         });
 
         const renderSpotlight = () => {
-            if (!this.spotlightEl) return;
             if (isInsideHero) {
                 spotX += (mouseX - spotX) * 0.08;
                 spotY += (mouseY - spotY) * 0.08;
@@ -218,10 +196,10 @@ export class HeroSection {
             } else {
                 this.spotlightEl.style.opacity = '0.3';
             }
-            this.spotlightRafId = requestAnimationFrame(renderSpotlight);
+            requestAnimationFrame(renderSpotlight);
         };
 
-        this.spotlightRafId = requestAnimationFrame(renderSpotlight);
+        requestAnimationFrame(renderSpotlight);
     }
 
     /**
@@ -260,22 +238,11 @@ export class HeroSection {
     }
 
     destroy() {
-        window.removeEventListener('pagehide', this.boundOnPageHide);
-
-        if (this.voiceWelcome) {
-            this.voiceWelcome.destroy();
-            this.voiceWelcome = null;
-        }
         if (this.eyeTracker) {
             this.eyeTracker.stop();
         }
         if (this.roleTimer) {
             clearTimeout(this.roleTimer);
-            this.roleTimer = null;
-        }
-        if (this.spotlightRafId) {
-            cancelAnimationFrame(this.spotlightRafId);
-            this.spotlightRafId = null;
         }
     }
 }
