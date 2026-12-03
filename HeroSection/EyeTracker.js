@@ -461,8 +461,8 @@ export class EyeTracker {
         ctx.fillRect(640, rTop, 52, 10);
         ctx.restore();
 
-        // 5. Photoreal Lip-Sync Mouth Layer (active when speaking via Web Speech fallback)
-        if (this.curMouthOpen > 0.008 && this.config.mouth && this.hasMouthJaw) {
+        // 5. Photoreal Lip-Sync Mouth Layer (active when speaking via Web Speech or timed sync)
+        if (this.curMouthOpen > 0.008 && this.config.mouth && this.baseImg.complete) {
             this.renderMouth(ctx);
         }
 
@@ -496,7 +496,26 @@ export class EyeTracker {
     }
 
     /**
-     * Render recessed oral cavity, subtle teeth occlusion, and shifted lower-jaw skin patch
+     * Interpolate mouth seam Y at a given X coordinate
+     */
+    sampleMouthSeamY(seam, x) {
+        if (x <= seam[0][0]) return seam[0][1];
+        const last = seam.length - 1;
+        if (x >= seam[last][0]) return seam[last][1];
+        for (let i = 0; i < last; i++) {
+            const x0 = seam[i][0];
+            const x1 = seam[i + 1][0];
+            if (x >= x0 && x <= x1) {
+                const t = (x1 - x0) > 0 ? (x - x0) / (x1 - x0) : 0;
+                return seam[i][1] + (seam[i + 1][1] - seam[i][1]) * t;
+            }
+        }
+        return seam[last][1];
+    }
+
+    /**
+     * Render recessed oral cavity, natural ivory upper teeth, soft inner-lip shadow,
+     * and seamless strip-warped upper/lower lips directly from the base portrait
      */
     renderMouth(ctx) {
         const mouthCfg = this.config.mouth;
@@ -504,107 +523,181 @@ export class EyeTracker {
         if (!seam || seam.length < 5) return;
 
         const open = this.curMouthOpen;
-        const dropY = open * (mouthCfg.maxDropPx || 11.5);
+        const dropY = open * (mouthCfg.maxDropPx || 12.0);
+        if (dropY < 0.12) return;
+
         const cx = mouthCfg.center.x;
         const wScale = this.curMouthWidth;
-
-        // Inner seam points (exclude outer smile corners so corners stay pinched naturally)
-        const inner = seam.slice(1, -1);
-        const midIdx = (inner.length - 1) / 2;
+        const xStart = seam[0][0];
+        const xEnd = seam[seam.length - 1][0];
+        const span = xEnd - xStart;
+        const step = 2;
+        // Narrower/rounder central arch for O/W (wScale < 1), wider smile arch for E/I (wScale > 1)
+        const archPower = Math.max(1.05, Math.min(2.1, 1.32 + (1.0 - wScale) * 5.0));
 
         const upperPts = [];
         const lowerPts = [];
-        for (let i = 0; i < inner.length; i++) {
-            const t = Math.abs(i - midIdx) / (midIdx + 0.5);
-            const arch = Math.pow(Math.cos(Math.min(1.0, t) * Math.PI * 0.5), 1.45);
-            const sx = cx + (inner[i][0] - cx) * wScale;
-            upperPts.push([sx, inner[i][1] - open * 1.1 * arch]);
-            lowerPts.push([sx, inner[i][1] + dropY * arch]);
+        const strips = [];
+
+        for (let x = Math.floor(xStart); x <= Math.ceil(xEnd); x += step) {
+            const u = Math.max(0, Math.min(1, (x - xStart) / span));
+            const arch = (u > 0 && u < 1) ? Math.pow(Math.sin(Math.PI * u), archPower) : 0;
+            const seamY = this.sampleMouthSeamY(seam, x);
+
+            const upShift = open * 2.1 * arch;
+            const downShift = dropY * arch;
+            const chinDrop = dropY * 0.22 * arch;
+
+            // Keep outer corners locked while gently rounding/widening inner mouth
+            const destX = x + (x - cx) * (wScale - 1.0) * arch * 0.45;
+            const upperY = seamY - upShift;
+            const lowerY = seamY + downShift;
+            const chinY = 472 + 40 * Math.sin(Math.PI * u);
+
+            upperPts.push([destX, upperY, arch]);
+            lowerPts.push([destX, lowerY, arch]);
+            strips.push({ x, destX, seamY, upperY, lowerY, chinY, chinDrop });
         }
 
-        // 1. Recessed Oral Cavity + Teeth + Upper Lip Contact Shadow
+        // 1. Recessed Oral Cavity, Tongue Hint & Natural Ivory Upper Teeth
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(upperPts[0][0], upperPts[0][1]);
         for (let i = 1; i < upperPts.length; i++) {
-            ctx.lineTo(upperPts[i][0], upperPts[i][1]);
+            ctx.lineTo(upperPts[i][0], upperPts[i][1] - 0.55 * upperPts[i][2]);
         }
         for (let i = lowerPts.length - 1; i >= 0; i--) {
-            ctx.lineTo(lowerPts[i][0], lowerPts[i][1]);
+            ctx.lineTo(lowerPts[i][0], lowerPts[i][1] + 0.55 * lowerPts[i][2]);
         }
         ctx.closePath();
         ctx.clip();
 
-        // Warm deep maroon interior
-        const cavGrad = ctx.createLinearGradient(0, 426, 0, 438 + dropY);
-        cavGrad.addColorStop(0, '#2a1216');
-        cavGrad.addColorStop(0.55, '#3b1920');
-        cavGrad.addColorStop(1, '#271014');
+        // Warm deep maroon-brown oral cavity
+        const cavGrad = ctx.createLinearGradient(0, 424, 0, 442 + dropY);
+        cavGrad.addColorStop(0, '#270d11');
+        cavGrad.addColorStop(0.5, '#38151b');
+        cavGrad.addColorStop(1, '#1e080c');
         ctx.fillStyle = cavGrad;
-        ctx.fillRect(540, 422, 115, 42);
+        ctx.fillRect(xStart - 4, 420, span + 8, 46);
 
-        // Soft warm tongue hint when wide open
+        // Subtle warm tongue fill when jaw opens wider
         if (dropY > 4.2) {
             const tongueGrad = ctx.createRadialGradient(
-                cx + 4, 439 + dropY * 0.85, 2,
-                cx + 4, 439 + dropY * 0.85, 26
+                cx + 2, 442 + dropY * 0.80, 2,
+                cx + 2, 442 + dropY * 0.80, 22
             );
-            tongueGrad.addColorStop(0, 'rgba(154, 82, 88, 0.58)');
-            tongueGrad.addColorStop(1, 'rgba(154, 82, 88, 0.0)');
+            tongueGrad.addColorStop(0, 'rgba(158, 82, 88, 0.55)');
+            tongueGrad.addColorStop(0.65, 'rgba(128, 60, 68, 0.22)');
+            tongueGrad.addColorStop(1, 'rgba(128, 60, 68, 0.0)');
             ctx.fillStyle = tongueGrad;
-            ctx.fillRect(560, 428, 82, 34);
+            ctx.fillRect(xStart + 12, 428, span - 22, 36);
         }
 
-        // Upper teeth edge tucked cleanly beneath upper lip
-        if (dropY > 1.8 && upperPts.length > 4) {
-            const teethDrop = Math.min(5.2, dropY * 0.5);
-            const teethGrad = ctx.createLinearGradient(566, 432, 636, 436);
-            teethGrad.addColorStop(0, '#c8b4a8');
-            teethGrad.addColorStop(0.25, '#e8dbd0');
-            teethGrad.addColorStop(0.55, '#f2e8df');
-            teethGrad.addColorStop(0.8, '#e3d6ca');
-            teethGrad.addColorStop(1, '#bfa99d');
+        // Natural recessed warm-ivory upper teeth arch
+        if (dropY > 2.2 && upperPts.length > 10) {
+            const teethH = Math.min(4.6, dropY * 0.44);
+            const leftIdx = Math.floor(upperPts.length * 0.24);
+            const rightIdx = Math.ceil(upperPts.length * 0.76);
+
+            const teethGrad = ctx.createLinearGradient(
+                upperPts[leftIdx][0], 432,
+                upperPts[rightIdx][0], 436
+            );
+            teethGrad.addColorStop(0, '#7a5955');
+            teethGrad.addColorStop(0.16, '#cbb9b0');
+            teethGrad.addColorStop(0.48, '#e8ddd5');
+            teethGrad.addColorStop(0.82, '#c8b6ad');
+            teethGrad.addColorStop(1, '#755450');
 
             ctx.beginPath();
-            for (let i = 2; i < upperPts.length - 2; i++) {
-                if (i === 2) ctx.moveTo(upperPts[i][0], upperPts[i][1] - 0.5);
-                else ctx.lineTo(upperPts[i][0], upperPts[i][1] - 0.5);
+            for (let i = leftIdx; i <= rightIdx; i++) {
+                const px = upperPts[i][0];
+                const py = upperPts[i][1] - 0.5;
+                if (i === leftIdx) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
             }
-            for (let i = upperPts.length - 3; i >= 2; i--) {
-                ctx.lineTo(upperPts[i][0], upperPts[i][1] + teethDrop);
+            for (let i = rightIdx; i >= leftIdx; i--) {
+                const t = (i - leftIdx) / Math.max(1, rightIdx - leftIdx);
+                const incisalArch = Math.sin(Math.PI * t);
+                const py = upperPts[i][1] + teethH * (0.35 + 0.65 * incisalArch);
+                ctx.lineTo(upperPts[i][0], py);
             }
             ctx.closePath();
             ctx.fillStyle = teethGrad;
             ctx.fill();
-        }
 
-        // Natural upper-lip cast shadow inside top of cavity
-        const lipShadow = ctx.createLinearGradient(0, 427, 0, 439 + Math.min(4.5, dropY * 0.35));
-        lipShadow.addColorStop(0, 'rgba(42, 16, 18, 0.52)');
-        lipShadow.addColorStop(1, 'rgba(42, 16, 18, 0.0)');
-        ctx.fillStyle = lipShadow;
-        ctx.fillRect(545, 424, 108, 20);
+            // Subtle vertical tooth contours
+            ctx.strokeStyle = 'rgba(125, 96, 92, 0.22)';
+            ctx.lineWidth = 0.75;
+            const toothCount = 4;
+            for (let k = 1; k < toothCount; k++) {
+                const idx = Math.round(leftIdx + (rightIdx - leftIdx) * (k / toothCount));
+                const tx = upperPts[idx][0];
+                const ty = upperPts[idx][1];
+                ctx.beginPath();
+                ctx.moveTo(tx, ty + 0.4);
+                ctx.lineTo(tx, ty + teethH * 0.90);
+                ctx.stroke();
+            }
+
+            // Soft upper-lip cast shadow at the top of the teeth so they sit naturally inside the mouth
+            const gumShadow = ctx.createLinearGradient(0, 428, 0, 439);
+            gumShadow.addColorStop(0, 'rgba(38, 12, 16, 0.55)');
+            gumShadow.addColorStop(0.55, 'rgba(38, 12, 16, 0.22)');
+            gumShadow.addColorStop(1, 'rgba(38, 12, 16, 0.0)');
+            ctx.fillStyle = gumShadow;
+            ctx.fillRect(xStart, 426, span, 14);
+        }
         ctx.restore();
 
-        // 2. Shifted Feathered Lower Lip & Chin Skin Patch (clipped inside face silhouette)
-        ctx.save();
-        if (mouthCfg.faceClip && mouthCfg.faceClip.length > 3) {
-            ctx.beginPath();
-            ctx.moveTo(mouthCfg.faceClip[0][0], mouthCfg.faceClip[0][1]);
-            for (let i = 1; i < mouthCfg.faceClip.length; i++) {
-                ctx.lineTo(mouthCfg.faceClip[i][0], mouthCfg.faceClip[i][1]);
-            }
-            ctx.closePath();
-            ctx.clip();
+        // 2. Strip-Warped Upper & Lower Lips + Chin from Base Portrait (zero corner gap, zero chin clip)
+        for (let i = 0; i < strips.length; i++) {
+            const s = strips[i];
+            const upperAnchorY = s.seamY - 14;
+            const srcUpperH = s.seamY - upperAnchorY;
+            const dstUpperH = Math.max(2, s.upperY - upperAnchorY);
+
+            // Subtle upper-lip lift
+            ctx.drawImage(
+                this.baseImg,
+                s.x, upperAnchorY, step, srcUpperH,
+                s.destX, upperAnchorY, step + 0.8, dstUpperH
+            );
+
+            // Smooth lower-lip & chin jaw drop tapering cleanly to chin contour
+            const srcLowerH = Math.max(4, s.chinY - s.seamY);
+            const dstLowerH = Math.max(4, (s.chinY + s.chinDrop) - s.lowerY);
+            ctx.drawImage(
+                this.baseImg,
+                s.x, s.seamY, step, srcLowerH,
+                s.destX, s.lowerY, step + 0.8, dstLowerH
+            );
         }
 
-        const ox = mouthCfg.patchOrigin.x;
-        const oy = mouthCfg.patchOrigin.y;
-        const pw = this.mouthJawImg.width || 126;
-        const ph = this.mouthJawImg.height || 96;
-        const drawX = cx + (ox - cx) * wScale;
-        const drawY = oy + dropY;
-        ctx.drawImage(this.mouthJawImg, drawX, drawY, pw * wScale, ph);
+        // 3. Soft Inner-Lip Rim Feathering (only across open inner span, never darkening closed corners)
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const rimStart = Math.floor(upperPts.length * 0.14);
+        const rimEnd = Math.ceil(upperPts.length * 0.86);
+
+        ctx.beginPath();
+        ctx.moveTo(upperPts[rimStart][0], upperPts[rimStart][1]);
+        for (let i = rimStart + 1; i <= rimEnd; i++) {
+            ctx.lineTo(upperPts[i][0], upperPts[i][1]);
+        }
+        ctx.strokeStyle = `rgba(128, 48, 56, ${(0.28 * Math.min(1, open * 1.4)).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(lowerPts[rimStart][0], lowerPts[rimStart][1]);
+        for (let i = rimStart + 1; i <= rimEnd; i++) {
+            ctx.lineTo(lowerPts[i][0], lowerPts[i][1]);
+        }
+        ctx.strokeStyle = `rgba(148, 60, 70, ${(0.22 * Math.min(1, open * 1.4)).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
         ctx.restore();
     }
 

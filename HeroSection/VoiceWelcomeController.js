@@ -102,7 +102,10 @@ export class VoiceWelcomeController {
         this.lastBoundaryTime = 0;
         this.boundaryOpenTarget = 0.45;
         this.boundaryWidthTarget = 1.0;
-        this.currentWordCharOffset = 0;
+        this.visemeTimeline = this.buildVisemeTimeline(this.config.greetingText, this.config.speechRate);
+        this.timelineAnchorTimeMs = 0;
+        this.timelineAnchorRealMs = 0;
+        this.speakDelayTimerId = null;
 
         // Timers & Observers
         this.lipRafId = null;
@@ -189,15 +192,22 @@ export class VoiceWelcomeController {
         const englishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith(langPrefix));
         const pool = englishVoices.length > 0 ? englishVoices : voices;
 
-        const femalePattern = /(female|samantha|victoria|karen|zira|aria|jenny|natasha|neerja|aditi|raveena|heera|google uk english female|google us english|natural)/i;
-        this.preferredVoice = pool.find((v) => femalePattern.test(v.name)) || pool[0];
+        const localFemalePattern = /(zira|aria|jenny|neerja|heera|samantha|victoria|karen|natasha|aditi|raveena|female|natural)/i;
+        const remoteFemalePattern = /(google uk english female|google us english|female|natural)/i;
+
+        // Prefer local voices first (they support onboundary and start immediately without network lag)
+        this.preferredVoice =
+            pool.find((v) => v.localService && localFemalePattern.test(v.name)) ||
+            pool.find((v) => localFemalePattern.test(v.name)) ||
+            pool.find((v) => v.localService) ||
+            pool.find((v) => remoteFemalePattern.test(v.name)) ||
+            pool[0];
     }
 
     waitForPreloaderThenStart() {
         const loader = document.getElementById('loader');
-        const isLoaderHidden = !loader
-            || loader.style.display === 'none'
-            || loader.classList.contains('loader-finished');
+        const isLoaderHidden = !loader || loader.style.display === 'none';
+        const isLoaderFinishing = loader && loader.classList.contains('loader-finished');
 
         if (isLoaderHidden) {
             this.startTimeoutId = setTimeout(() => {
@@ -206,17 +216,25 @@ export class VoiceWelcomeController {
             return;
         }
 
-        // Observe preloader completion cleanly
+        if (isLoaderFinishing) {
+            this.startTimeoutId = setTimeout(() => {
+                this.attemptAutoplayGreeting();
+            }, 900);
+            return;
+        }
+
+        // Observe preloader completion cleanly and wait for shutter curtain to reveal face
         this.loaderObserver = new MutationObserver(() => {
-            const done = loader.style.display === 'none' || loader.classList.contains('loader-finished');
-            if (done) {
+            const hidden = loader.style.display === 'none';
+            const finishing = loader.classList.contains('loader-finished');
+            if (hidden || finishing) {
                 if (this.loaderObserver) {
                     this.loaderObserver.disconnect();
                     this.loaderObserver = null;
                 }
                 this.startTimeoutId = setTimeout(() => {
                     this.attemptAutoplayGreeting();
-                }, 260);
+                }, hidden ? 260 : 900);
             }
         });
         this.loaderObserver.observe(loader, { attributes: true, attributeFilter: ['class', 'style'] });
@@ -248,21 +266,15 @@ export class VoiceWelcomeController {
 
         const opts = { passive: true };
         window.addEventListener('click', this.boundOnFirstInteraction, opts);
-        window.addEventListener('pointerdown', this.boundOnFirstInteraction, opts);
         window.addEventListener('keydown', this.boundOnFirstInteraction, opts);
-        window.addEventListener('touchstart', this.boundOnFirstInteraction, opts);
-        window.addEventListener('scroll', this.boundOnFirstInteraction, opts);
-        window.addEventListener('wheel', this.boundOnFirstInteraction, opts);
+        window.addEventListener('touchend', this.boundOnFirstInteraction, opts);
     }
 
     disarmFirstInteractionListeners() {
         this.awaitingInteraction = false;
         window.removeEventListener('click', this.boundOnFirstInteraction);
-        window.removeEventListener('pointerdown', this.boundOnFirstInteraction);
         window.removeEventListener('keydown', this.boundOnFirstInteraction);
-        window.removeEventListener('touchstart', this.boundOnFirstInteraction);
-        window.removeEventListener('scroll', this.boundOnFirstInteraction);
-        window.removeEventListener('wheel', this.boundOnFirstInteraction);
+        window.removeEventListener('touchend', this.boundOnFirstInteraction);
     }
 
     handleFirstInteraction(event) {
@@ -273,16 +285,16 @@ export class VoiceWelcomeController {
             return;
         }
 
-        // Scroll does not grant Chrome UserActivation on its own, so only treat scroll as
-        // a valid trigger if speech/video actually starts; otherwise keep gesture listeners armed
-        this.speak({
-            isAutoplay: event.type === 'scroll' || event.type === 'wheel'
-        });
+        // Disarm immediately so touchend + click or rapid clicks never cancel/re-trigger speech
+        this.disarmFirstInteractionListeners();
+        this.speak({ isAutoplay: false });
     }
 
     speak({ isAutoplay = false } = {}) {
         if (this.isDestroyed) return;
 
+        const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+        const hadActiveSpeech = Boolean(synth && (synth.speaking || synth.pending));
         this.stopSpeechAndReset({ keepAwaitingState: isAutoplay });
 
         // Prefer talking-portrait video overlay/swap when provided
@@ -292,7 +304,7 @@ export class VoiceWelcomeController {
         }
 
         // Fallback: Web Speech API + synchronized EyeTracker canvas lip-sync
-        this.startWebSpeechWithLipSync({ isAutoplay });
+        this.startWebSpeechWithLipSync({ isAutoplay, hadActiveSpeech });
     }
 
     startTalkingVideo({ isAutoplay = false } = {}) {
@@ -361,16 +373,26 @@ export class VoiceWelcomeController {
         }
     }
 
-    startWebSpeechWithLipSync({ isAutoplay = false } = {}) {
+    startWebSpeechWithLipSync({ isAutoplay = false, hadActiveSpeech = false } = {}) {
         if (!('speechSynthesis' in window)) {
             this.disarmFirstInteractionListeners();
-            this.updateControlsUI('unsupported');
+            if (!isAutoplay) {
+                this.startTimedFallbackLipSync(this.visemeTimeline.totalMs);
+            } else {
+                this.updateControlsUI('unsupported');
+            }
             return;
         }
 
         const synth = window.speechSynthesis;
+        const wasBusy = hadActiveSpeech || synth.speaking || synth.pending;
+        if (synth.speaking || synth.pending) {
+            try {
+                synth.cancel();
+            } catch (_) {}
+        }
         try {
-            synth.cancel();
+            if (synth.paused) synth.resume();
         } catch (_) {}
 
         const utterance = new SpeechSynthesisUtterance(this.config.greetingText);
@@ -399,8 +421,10 @@ export class VoiceWelcomeController {
             this.isSpeaking = true;
             this.speechStartTime = performance.now();
             this.lastBoundaryTime = this.speechStartTime;
-            this.boundaryOpenTarget = 0.52;
-            this.boundaryWidthTarget = 0.90; // "W" opening in "Welcome"
+            this.timelineAnchorTimeMs = 0;
+            this.timelineAnchorRealMs = this.speechStartTime;
+            this.boundaryOpenTarget = 0.44;
+            this.boundaryWidthTarget = 0.90;
 
             if (this.portraitStageEl) {
                 this.portraitStageEl.classList.add('is-speaking');
@@ -418,11 +442,19 @@ export class VoiceWelcomeController {
 
         utterance.onboundary = (event) => {
             if (!this.isSpeaking || this.isDestroyed) return;
-            this.lastBoundaryTime = performance.now();
+            const now = performance.now();
+            this.lastBoundaryTime = now;
             const text = this.config.greetingText;
             const charIdx = Math.max(0, Math.min(text.length - 1, event.charIndex || 0));
             const segment = text.slice(charIdx, charIdx + (event.charLength || 4)).toLowerCase();
             this.applySegmentViseme(segment);
+
+            // Re-anchor phoneme timeline to real spoken word index
+            const anchorMs = this.findTimelineTimeForChar(charIdx);
+            if (anchorMs !== null) {
+                this.timelineAnchorTimeMs = anchorMs;
+                this.timelineAnchorRealMs = now;
+            }
         };
 
         utterance.onend = () => {
@@ -435,46 +467,135 @@ export class VoiceWelcomeController {
             const errType = event?.error || '';
             this.clearWatchdogTimers();
 
-            if (!didStart && (errType === 'not-allowed' || isAutoplay)) {
+            const hasActivation = typeof navigator !== 'undefined'
+                && navigator.userActivation
+                ? navigator.userActivation.hasBeenActive
+                : true;
+
+            if (!didStart && (isAutoplay || (errType === 'not-allowed' && !hasActivation))) {
                 this.currentUtterance = null;
                 this.armFirstInteractionListeners();
+                return;
+            }
+            if (!didStart && !isAutoplay && errType !== 'canceled' && errType !== 'interrupted') {
+                this.currentUtterance = null;
+                this.startTimedFallbackLipSync(this.visemeTimeline.totalMs);
                 return;
             }
             this.handleMediaFinish();
         };
 
-        try {
-            synth.speak(utterance);
-        } catch (_) {
-            this.currentUtterance = null;
-            this.armFirstInteractionListeners();
-            return;
+        const speakNow = () => {
+            if (this.isDestroyed || this.currentUtterance !== utterance) return;
+            try {
+                if (synth.paused) synth.resume();
+                synth.speak(utterance);
+            } catch (_) {
+                this.currentUtterance = null;
+                this.armFirstInteractionListeners();
+            }
+        };
+
+        // Brief delay only if we cancelled prior speech (avoids Chromium cancel()+speak() stall)
+        if (wasBusy) {
+            this.speakDelayTimerId = setTimeout(speakNow, 50);
+        } else {
+            speakNow();
         }
 
-        // If autoplay was attempted without gesture and Chrome silently queued/dropped onstart:
+        // Watchdog if browser queues/drops onstart
         if (isAutoplay) {
             this.watchdogTimerId = setTimeout(() => {
                 if (!didStart && !this.isDestroyed && this.currentUtterance === utterance) {
                     try {
-                        synth.cancel();
+                        if (synth.speaking || synth.pending) synth.cancel();
                     } catch (_) {}
                     this.currentUtterance = null;
                     this.armFirstInteractionListeners();
                 }
-            }, 420);
+            }, 850);
         } else {
-            // If user explicitly triggered Replay/Welcome in an environment without an active TTS daemon,
-            // run timed syllable lip-sync envelope and cleanly reset at end so UI never hangs.
             this.watchdogTimerId = setTimeout(() => {
                 if (!didStart && !this.isDestroyed && this.currentUtterance === utterance) {
                     try {
-                        synth.cancel();
+                        if (synth.speaking || synth.pending) synth.cancel();
                     } catch (_) {}
                     this.currentUtterance = null;
-                    this.startTimedFallbackLipSync(2400);
+                    this.startTimedFallbackLipSync(this.visemeTimeline.totalMs);
                 }
-            }, 550);
+            }, 2000);
         }
+    }
+
+    /**
+     * Build a syllable/phoneme viseme timeline aligned to the greeting text
+     */
+    buildVisemeTimeline(text, rate = 1.0) {
+        const cleanText = String(text || 'Welcome').trim();
+        const safeRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0));
+        const cues = [];
+        let cursorMs = 0;
+
+        for (let i = 0; i < cleanText.length; i++) {
+            const ch = cleanText[i].toLowerCase();
+            if (ch === ' ') {
+                cues.push({ charIndex: i, timeMs: cursorMs, open: 0.12, width: 1.0 });
+                cursorMs += 85 / safeRate;
+                continue;
+            }
+            if (!/[a-z]/.test(ch)) {
+                cursorMs += 45 / safeRate;
+                continue;
+            }
+
+            const viseme = VISEME_MAP[ch] || { open: 0.42, width: 1.0 };
+            const isVowel = /[aeiouy]/.test(ch);
+            const stepMs = (isVowel ? 115 : 68) / safeRate;
+            cues.push({
+                charIndex: i,
+                timeMs: cursorMs,
+                open: viseme.open,
+                width: viseme.width
+            });
+            cursorMs += stepMs;
+        }
+
+        cues.push({ charIndex: cleanText.length, timeMs: cursorMs + 80 / safeRate, open: 0, width: 1.0 });
+        return { cues, totalMs: Math.max(1600, Math.round(cursorMs + 160 / safeRate)) };
+    }
+
+    findTimelineTimeForChar(charIndex) {
+        const cues = this.visemeTimeline?.cues;
+        if (!cues || cues.length === 0) return null;
+        for (let i = 0; i < cues.length; i++) {
+            if (cues[i].charIndex >= charIndex) {
+                return cues[i].timeMs;
+            }
+        }
+        return cues[cues.length - 1].timeMs;
+    }
+
+    sampleTimelineViseme(timeMs) {
+        const cues = this.visemeTimeline?.cues;
+        if (!cues || cues.length === 0) return { open: 0.35, width: 1.0 };
+        if (timeMs <= cues[0].timeMs) return cues[0];
+        const last = cues[cues.length - 1];
+        if (timeMs >= last.timeMs) return { open: 0.08, width: 1.0 };
+
+        for (let i = 0; i < cues.length - 1; i++) {
+            const a = cues[i];
+            const b = cues[i + 1];
+            if (timeMs >= a.timeMs && timeMs <= b.timeMs) {
+                const span = Math.max(1, b.timeMs - a.timeMs);
+                const t = (timeMs - a.timeMs) / span;
+                const smooth = t * t * (3 - 2 * t);
+                return {
+                    open: a.open + (b.open - a.open) * smooth,
+                    width: a.width + (b.width - a.width) * smooth
+                };
+            }
+        }
+        return { open: 0.1, width: 1.0 };
     }
 
     startTimedFallbackLipSync(durationMs = 2400) {
@@ -485,7 +606,9 @@ export class VoiceWelcomeController {
         this.hasPlayedOnce = true;
         this.isSpeaking = true;
         this.speechStartTime = performance.now();
-        this.lastBoundaryTime = this.speechStartTime - 300;
+        this.lastBoundaryTime = this.speechStartTime - 500;
+        this.timelineAnchorTimeMs = 0;
+        this.timelineAnchorRealMs = this.speechStartTime;
 
         if (this.portraitStageEl) {
             this.portraitStageEl.classList.add('is-speaking');
@@ -531,26 +654,18 @@ export class VoiceWelcomeController {
                 return;
             }
 
-            const elapsedSec = (now - this.speechStartTime) / 1000;
+            const timelinePosMs = this.timelineAnchorTimeMs + Math.max(0, now - this.timelineAnchorRealMs);
+            const timelineSample = this.sampleTimelineViseme(timelinePosMs);
             const timeSinceBoundaryMs = now - this.lastBoundaryTime;
 
-            // Multi-harmonic natural syllable cadence (ensures smooth lip articulation even
-            // on speech engines that fire sparse onboundary events)
-            const wordCadence = 0.5 + 0.5 * Math.sin(elapsedSec * 14.5 + Math.sin(elapsedSec * 5.2));
-            const microPause = Math.max(0.18, 0.58 + 0.42 * Math.sin(elapsedSec * 3.8));
+            let openTarget = timelineSample.open;
+            let widthTarget = timelineSample.width;
 
-            let openTarget;
-            let widthTarget;
-
-            if (timeSinceBoundaryMs < 240) {
-                // Directly articulated by onboundary phoneme viseme + organic decay
-                const blend = 1.0 - (timeSinceBoundaryMs / 240) * 0.45;
-                openTarget = this.boundaryOpenTarget * blend * (0.72 + 0.28 * wordCadence);
-                widthTarget = this.boundaryWidthTarget;
-            } else {
-                // Continuous syllable synthesis aligned to "Welcome to Sejal Soni website"
-                openTarget = (0.14 + 0.68 * wordCadence) * microPause;
-                widthTarget = 0.94 + 0.10 * Math.cos(elapsedSec * 9.2);
+            if (timeSinceBoundaryMs < 200) {
+                // Blend real onboundary phoneme viseme directly with the timeline curve
+                const blend = 1.0 - (timeSinceBoundaryMs / 200);
+                openTarget = timelineSample.open * (1 - blend * 0.55) + this.boundaryOpenTarget * (blend * 0.55);
+                widthTarget = timelineSample.width * (1 - blend * 0.65) + this.boundaryWidthTarget * (blend * 0.65);
             }
 
             if (this.eyeTracker) {
@@ -598,7 +713,10 @@ export class VoiceWelcomeController {
 
         if ('speechSynthesis' in window) {
             try {
-                window.speechSynthesis.cancel();
+                const synth = window.speechSynthesis;
+                if (synth.speaking || synth.pending) {
+                    synth.cancel();
+                }
             } catch (_) {}
         }
 
@@ -668,6 +786,10 @@ export class VoiceWelcomeController {
         if (this.startTimeoutId) {
             clearTimeout(this.startTimeoutId);
             this.startTimeoutId = null;
+        }
+        if (this.speakDelayTimerId) {
+            clearTimeout(this.speakDelayTimerId);
+            this.speakDelayTimerId = null;
         }
         if (this.watchdogTimerId) {
             clearTimeout(this.watchdogTimerId);
