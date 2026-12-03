@@ -31,6 +31,15 @@ export class EyeTracker {
         this.irisLeftImg = new Image();
         this.irisRightImg = new Image();
         this.eyelidsClosedImg = new Image();
+        this.mouthJawImg = new Image();
+        this.hasMouthJaw = false;
+
+        // Speech & Lip-Sync State
+        this.isSpeaking = false;
+        this.curMouthOpen = 0;
+        this.targetMouthOpen = 0;
+        this.curMouthWidth = 1.0;
+        this.targetMouthWidth = 1.0;
 
         // Screen & Pointer coordinates
         this.mouseX = window.innerWidth / 2;
@@ -97,7 +106,12 @@ export class EyeTracker {
                 this.loadImage(this.baseImg, this.config.assets.base),
                 this.loadImage(this.irisLeftImg, this.config.assets.irisLeft),
                 this.loadImage(this.irisRightImg, this.config.assets.irisRight),
-                this.loadImage(this.eyelidsClosedImg, this.config.assets.eyelidsClosed)
+                this.loadImage(this.eyelidsClosedImg, this.config.assets.eyelidsClosed),
+                this.config.assets.mouthJaw
+                    ? this.loadImage(this.mouthJawImg, this.config.assets.mouthJaw)
+                        .then(() => { this.hasMouthJaw = true; })
+                        .catch(() => { this.hasMouthJaw = false; })
+                    : Promise.resolve()
             ]);
             this.isLoaded = true;
 
@@ -447,7 +461,12 @@ export class EyeTracker {
         ctx.fillRect(640, rTop, 52, 10);
         ctx.restore();
 
-        // 5. Closed Eyelid Overlay during blink
+        // 5. Photoreal Lip-Sync Mouth Layer (active when speaking via Web Speech fallback)
+        if (this.curMouthOpen > 0.008 && this.config.mouth && this.hasMouthJaw) {
+            this.renderMouth(ctx);
+        }
+
+        // 6. Closed Eyelid Overlay during blink
         if (blinkAlpha > 0.001) {
             ctx.save();
             ctx.globalAlpha = Math.min(1.0, blinkAlpha);
@@ -456,15 +475,150 @@ export class EyeTracker {
         }
     }
 
+    /**
+     * Update speaking lip-sync targets from VoiceWelcomeController
+     */
+    setSpeaking(isSpeaking, openTarget = 0, widthTarget = 1.0) {
+        this.isSpeaking = Boolean(isSpeaking);
+        this.targetMouthOpen = this.isSpeaking ? Math.max(0, Math.min(1, openTarget)) : 0;
+        this.targetMouthWidth = this.isSpeaking ? Math.max(0.86, Math.min(1.08, widthTarget)) : 1.0;
+    }
+
+    updateMouth() {
+        const speedOpen = this.targetMouthOpen > this.curMouthOpen ? 0.34 : 0.24;
+        this.curMouthOpen += (this.targetMouthOpen - this.curMouthOpen) * speedOpen;
+        this.curMouthWidth += (this.targetMouthWidth - this.curMouthWidth) * 0.26;
+
+        if (!this.isSpeaking && this.curMouthOpen < 0.005) {
+            this.curMouthOpen = 0;
+            this.curMouthWidth = 1.0;
+        }
+    }
+
+    /**
+     * Render recessed oral cavity, subtle teeth occlusion, and shifted lower-jaw skin patch
+     */
+    renderMouth(ctx) {
+        const mouthCfg = this.config.mouth;
+        const seam = mouthCfg.seam;
+        if (!seam || seam.length < 5) return;
+
+        const open = this.curMouthOpen;
+        const dropY = open * (mouthCfg.maxDropPx || 11.5);
+        const cx = mouthCfg.center.x;
+        const wScale = this.curMouthWidth;
+
+        // Inner seam points (exclude outer smile corners so corners stay pinched naturally)
+        const inner = seam.slice(1, -1);
+        const midIdx = (inner.length - 1) / 2;
+
+        const upperPts = [];
+        const lowerPts = [];
+        for (let i = 0; i < inner.length; i++) {
+            const t = Math.abs(i - midIdx) / (midIdx + 0.5);
+            const arch = Math.pow(Math.cos(Math.min(1.0, t) * Math.PI * 0.5), 1.45);
+            const sx = cx + (inner[i][0] - cx) * wScale;
+            upperPts.push([sx, inner[i][1] - open * 1.1 * arch]);
+            lowerPts.push([sx, inner[i][1] + dropY * arch]);
+        }
+
+        // 1. Recessed Oral Cavity + Teeth + Upper Lip Contact Shadow
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(upperPts[0][0], upperPts[0][1]);
+        for (let i = 1; i < upperPts.length; i++) {
+            ctx.lineTo(upperPts[i][0], upperPts[i][1]);
+        }
+        for (let i = lowerPts.length - 1; i >= 0; i--) {
+            ctx.lineTo(lowerPts[i][0], lowerPts[i][1]);
+        }
+        ctx.closePath();
+        ctx.clip();
+
+        // Warm deep maroon interior
+        const cavGrad = ctx.createLinearGradient(0, 426, 0, 438 + dropY);
+        cavGrad.addColorStop(0, '#2a1216');
+        cavGrad.addColorStop(0.55, '#3b1920');
+        cavGrad.addColorStop(1, '#271014');
+        ctx.fillStyle = cavGrad;
+        ctx.fillRect(540, 422, 115, 42);
+
+        // Soft warm tongue hint when wide open
+        if (dropY > 4.2) {
+            const tongueGrad = ctx.createRadialGradient(
+                cx + 4, 439 + dropY * 0.85, 2,
+                cx + 4, 439 + dropY * 0.85, 26
+            );
+            tongueGrad.addColorStop(0, 'rgba(154, 82, 88, 0.58)');
+            tongueGrad.addColorStop(1, 'rgba(154, 82, 88, 0.0)');
+            ctx.fillStyle = tongueGrad;
+            ctx.fillRect(560, 428, 82, 34);
+        }
+
+        // Upper teeth edge tucked cleanly beneath upper lip
+        if (dropY > 1.8 && upperPts.length > 4) {
+            const teethDrop = Math.min(5.2, dropY * 0.5);
+            const teethGrad = ctx.createLinearGradient(566, 432, 636, 436);
+            teethGrad.addColorStop(0, '#c8b4a8');
+            teethGrad.addColorStop(0.25, '#e8dbd0');
+            teethGrad.addColorStop(0.55, '#f2e8df');
+            teethGrad.addColorStop(0.8, '#e3d6ca');
+            teethGrad.addColorStop(1, '#bfa99d');
+
+            ctx.beginPath();
+            for (let i = 2; i < upperPts.length - 2; i++) {
+                if (i === 2) ctx.moveTo(upperPts[i][0], upperPts[i][1] - 0.5);
+                else ctx.lineTo(upperPts[i][0], upperPts[i][1] - 0.5);
+            }
+            for (let i = upperPts.length - 3; i >= 2; i--) {
+                ctx.lineTo(upperPts[i][0], upperPts[i][1] + teethDrop);
+            }
+            ctx.closePath();
+            ctx.fillStyle = teethGrad;
+            ctx.fill();
+        }
+
+        // Natural upper-lip cast shadow inside top of cavity
+        const lipShadow = ctx.createLinearGradient(0, 427, 0, 439 + Math.min(4.5, dropY * 0.35));
+        lipShadow.addColorStop(0, 'rgba(42, 16, 18, 0.52)');
+        lipShadow.addColorStop(1, 'rgba(42, 16, 18, 0.0)');
+        ctx.fillStyle = lipShadow;
+        ctx.fillRect(545, 424, 108, 20);
+        ctx.restore();
+
+        // 2. Shifted Feathered Lower Lip & Chin Skin Patch (clipped inside face silhouette)
+        ctx.save();
+        if (mouthCfg.faceClip && mouthCfg.faceClip.length > 3) {
+            ctx.beginPath();
+            ctx.moveTo(mouthCfg.faceClip[0][0], mouthCfg.faceClip[0][1]);
+            for (let i = 1; i < mouthCfg.faceClip.length; i++) {
+                ctx.lineTo(mouthCfg.faceClip[i][0], mouthCfg.faceClip[i][1]);
+            }
+            ctx.closePath();
+            ctx.clip();
+        }
+
+        const ox = mouthCfg.patchOrigin.x;
+        const oy = mouthCfg.patchOrigin.y;
+        const pw = this.mouthJawImg.width || 126;
+        const ph = this.mouthJawImg.height || 96;
+        const drawX = cx + (ox - cx) * wScale;
+        const drawY = oy + dropY;
+        ctx.drawImage(this.mouthJawImg, drawX, drawY, pw * wScale, ph);
+        ctx.restore();
+    }
+
     applyTransforms(now) {
-        // Micro-breathing oscillation (subtle 0.45px vertical sine cycle)
+        // Micro-breathing oscillation + subtle expressive head nod while speaking
         const breathY = Math.sin(now * 0.0028) * this.config.breathingAmplitude;
+        const speakNodX = this.isSpeaking ? Math.sin(now * 0.007) * 0.85 : 0;
+        const speakNodY = this.isSpeaking ? Math.sin(now * 0.011) * 0.55 : 0;
 
         if (this.portraitWrap) {
-            const rotY = this.curHeadRotY.toFixed(2);
-            const rotX = this.curHeadRotX.toFixed(2);
+            const rotY = (this.curHeadRotY + speakNodY * 0.7).toFixed(2);
+            const rotX = (this.curHeadRotX + speakNodX).toFixed(2);
             const pxX = (this.curHeadPxX * 0.22).toFixed(2);
-            const pxY = breathY.toFixed(2);
+            const pxY = (breathY + speakNodX * 0.35).toFixed(2);
 
             this.portraitWrap.style.transform = `translate3d(${pxX}px, ${pxY}px, 0) perspective(900px) rotateY(${rotY}deg) rotateX(${rotX}deg)`;
         }
@@ -481,6 +635,7 @@ export class EyeTracker {
 
         this.updateBlink(now);
         this.updateGaze(now);
+        this.updateMouth();
         this.renderFrame(this.curDxL, this.curDyL, this.curDxR, this.curDyR, this.blinkAlpha);
         this.applyTransforms(now);
 
@@ -495,6 +650,11 @@ export class EyeTracker {
 
     stop() {
         this.isRunning = false;
+        this.isSpeaking = false;
+        this.curMouthOpen = 0;
+        this.targetMouthOpen = 0;
+        this.curMouthWidth = 1.0;
+        this.targetMouthWidth = 1.0;
         if (this.rafId) {
             cancelAnimationFrame(this.rafId);
             this.rafId = null;

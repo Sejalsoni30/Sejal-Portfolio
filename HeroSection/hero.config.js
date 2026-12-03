@@ -102,8 +102,27 @@ export const HERO_CONFIG = {
             irisLeft: "hero-iris-left.png",
             irisRight: "hero-iris-right.png",
             eyelidsClosed: "hero-eyelids-closed.png",
+            mouthJaw: "hero-mouth-jaw.png",
             fallback: "hero-cutout.webp",
             fallback2x: "hero-cutout-2x.webp"
+        },
+
+        // Mouth seam & lower-jaw patch landmarks on 1024x1024 portrait
+        mouth: {
+            patchOrigin: { x: 524, y: 422 },
+            center: { x: 602, y: 437 },
+            maxDropPx: 11.5,
+            seam: [
+                [548.78, 426.03], [553.31, 427.38], [562.25, 429.76], [572.83, 432.11],
+                [586.04, 434.12], [600.12, 436.37], [613.93, 437.78], [622.78, 436.98],
+                [629.02, 435.12], [633.16, 433.23], [636.30, 431.48], [641.09, 429.46],
+                [643.85, 428.15]
+            ],
+            // Inner jaw/chin boundary clip so shifted jaw stays inside face silhouette
+            faceClip: [
+                [518, 420], [648, 420], [646, 444], [640, 466], [628, 490],
+                [610, 509], [590, 515], [562, 511], [536, 496], [518, 472]
+            ]
         },
 
         // Exact landmarks from MediaPipe FaceLandmarker on 1024x1024 portrait
@@ -155,5 +174,18 @@ export const HERO_CONFIG = {
         // Idle Behavior
         idleTimeoutMs: 3000,     // Time before relaxing to center
         breathingAmplitude: 0.45 // Ambient breathing motion in px
+    },
+
+    // Voice Welcome & Synchronized Portrait Speech Settings
+    voiceWelcome: {
+        enabled: true,
+        greetingText: "Welcome to Sejal Soni website",
+        talkingVideoSrc: null, // Optional: path to talking-portrait MP4/WebM overlay
+        talkingAudioSrc: null, // Optional: prerecorded welcome audio file
+        autoPlayOnLoad: true,
+        speechRate: 0.95,
+        speechPitch: 1.05,
+        speechVolume: 0.95,
+        preferredLang: "en"
     }
 };

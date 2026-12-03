@@ -234,6 +234,22 @@
                             </picture>
                             <!-- 60fps HTML5 Canvas Portrait Layer -->
                             <canvas class="hero-portrait-canvas" id="hero-portrait-canvas" width="1024" height="1024" aria-label="Portrait of Sejal Soni with interactive eye tracking"></canvas>
+                            <!-- Optional Talking-Portrait Video Overlay (Swaps in when video source is configured) -->
+                            <video class="hero-portrait-video" id="hero-portrait-video" playsinline preload="auto" aria-hidden="true"></video>
+                        </div>
+
+                        <!-- Voice Welcome Controls (Mute & Replay Toggle) -->
+                        <div class="hero-voice-controls" id="hero-voice-controls" data-voice-state="idle">
+                            <button type="button" class="voice-replay-btn" id="btn-voice-replay" aria-label="Replay Welcome">
+                                <span class="voice-wave-bars" aria-hidden="true">
+                                    <span></span><span></span><span></span><span></span>
+                                </span>
+                                <span class="voice-welcome-label" id="voice-welcome-label">Voice Welcome</span>
+                            </button>
+                            <span class="voice-controls-divider" aria-hidden="true"></span>
+                            <button type="button" class="voice-mute-btn" id="btn-voice-mute" aria-pressed="false" aria-label="Mute Voice Welcome" title="Mute Voice Welcome">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
                         </div>
 
                         <!-- Floating Interactive Stat Chips (Positioned relative to portrait wrapper) -->
