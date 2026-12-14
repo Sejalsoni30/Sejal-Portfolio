@@ -99,7 +99,7 @@ export const PROJECTS = [
         },
         size: 'flagship',
         coords: { x: 0.28, y: 0.48 },
-        connections: ['shopsmart-ai', 'visionai', 'agrosense-ai', 'railpulse-ai']
+        connections: ['shopsmart-ai', 'visionai', 'united-coffee', 'railpulse-ai']
     },
     {
         id: 'shopsmart-ai',
@@ -324,41 +324,41 @@ export const PROJECTS = [
         connections: ['blinkit-ops', 'visionai', 'digikhata']
     },
     {
-        id: 'agrosense-ai',
-        title: 'AgroSense AI Research',
-        tagline: 'Explainable agricultural intelligence for precision crop irrigation.',
-        category: 'research',
-        status: 'Research',
-        techStack: ['Python', 'PyTorch', 'SHAP', 'Scikit-Learn', 'React.js', 'IoT Telemetry'],
-        problem: 'Opaque black-box machine learning models fail in agronomy because farm managers cannot interpret or trust unexplained automated watering commands.',
-        solution: 'Formulated an explainable deep-learning irrigation system utilizing SHAP attribution vectors and soil moisture telemetry to generate plain-language explanations.',
-        impact: 'Documented 28% water reduction across simulated multi-crop cycles while sustaining 94.6% optimal crop yield health.',
-        liveUrl: 'https://agro-sense-ai-beta.vercel.app/',
-        githubUrl: 'https://github.com/Sejalsoni30/AgroSense-AI-Research',
-        image: 'assets/images/projects/portfoliofront.png',
-        handle: '@agrosense-ml',
-        dateLabel: '2025',
-        popularity: 88,
-        tags: ['React', 'Python', 'AI / LLM'],
-        headlineTop: 'Explainable AI,',
-        headlineAccent: 'for precision crops.',
-        badgeText: '94.6% YIELD',
+        id: 'united-coffee',
+        title: 'United Coffee',
+        tagline: 'Interactive 3D specialty coffee flagship guiding visitors from green seed to poured rosetta latte art.',
+        category: 'spatial',
+        status: 'Live',
+        techStack: ['React 19', 'Three.js / R3F', 'GSAP ScrollTrigger', 'Framer Motion', 'Lenis', 'Tailwind v4'],
+        problem: 'Static food & beverage landing pages fail to convey artisan craft, roast progression, and sensory storytelling.',
+        solution: 'Engineered an interactive 3D coffee flagship using React Three Fiber, glossy espresso ribbons with 130 droplets, and a 6-stage scroll-scrubbed pipeline from bean selection & 64mm burr grinding to extraction and rosetta pouring.',
+        impact: 'Delivers fluid WebGL scene choreography synchronized with Lenis smooth scroll and an interactive custom cup brewer on both desktop and mobile.',
+        liveUrl: 'https://sejalsoni30.github.io/United_Coffee/',
+        githubUrl: 'https://github.com/Sejalsoni30/United_Coffee',
+        image: 'assets/images/projects/united-coffee.jpg',
+        handle: '@united-coffee',
+        dateLabel: '2026',
+        popularity: 94.1,
+        tags: ['React', 'Canvas / WebXR'],
+        headlineTop: 'A slow ritual,',
+        headlineAccent: 'poured in 3D.',
+        badgeText: '6-STAGE 3D',
         metrics: [
-            { label: 'WATER SAVED', value: '-28%', sub: 'multi-crop cycle' },
-            { label: 'YIELD HEALTH', value: '94.6%', sub: 'optimal accuracy' },
-            { label: 'EXPLAINABILITY', value: 'SHAP', sub: 'plain-language AI' }
+            { label: 'CRAFT STAGES', value: '6 Scenes', sub: 'Seed → Rosetta pour' },
+            { label: '3D ENGINE', value: 'R3F + GSAP', sub: '130-droplet espresso rig' },
+            { label: 'UI MOTION', value: 'Lenis', sub: 'scroll-scrubbed pipeline' }
         ],
         benchmark: {
-            fromLabel: 'BASELINE 100%',
-            nowLabel: 'SMART 72%',
-            deltaLabel: '-28% irrigation usage',
-            fromPct: 20,
-            nowPct: 74,
-            ticks: ['100%', '92%', '84%', '76%', '72%']
+            fromLabel: 'STATIC HERO',
+            nowLabel: '3D RITUAL 60FPS',
+            deltaLabel: '6 scroll-synced 3D stages',
+            fromPct: 18,
+            nowPct: 86,
+            ticks: ['Seed', 'Roast', 'Grind', 'Extract', 'Latte']
         },
         size: 'large',
         coords: { x: 0.18, y: 0.74 },
-        connections: ['blinkit-ops', 'campus-os']
+        connections: ['blinkit-ops', 'campus-os', 'aetheris']
     },
     {
         id: 'campus-os',
@@ -395,7 +395,7 @@ export const PROJECTS = [
         },
         size: 'medium',
         coords: { x: 0.48, y: 0.78 },
-        connections: ['blinkit-ops', 'shopsmart-ai', 'quizwar', 'agrosense-ai']
+        connections: ['blinkit-ops', 'shopsmart-ai', 'quizwar', 'united-coffee']
     }
 ];
 

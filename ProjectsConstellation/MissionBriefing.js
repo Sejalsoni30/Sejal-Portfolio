@@ -771,6 +771,44 @@ export class MissionBriefing {
             return;
         }
 
+        if (project.id === 'united-coffee') {
+            container.innerHTML = `
+                <div class="sb-header">
+                    <span class="sb-title"><i class="fa-solid fa-mug-hot"></i> United Coffee — 6-Stage 3D Craft Ritual</span>
+                    <span class="sb-badge">R3F • GSAP SCROLL</span>
+                </div>
+                <p class="sb-hint">Step through the 3D espresso pipeline from green seed to rosetta latte art:</p>
+                <div class="sb-pipeline">
+                    <button type="button" class="sb-pipe-step" data-craft="roast">02. Roasting</button>
+                    <button type="button" class="sb-pipe-step" data-craft="grind">03. Grinding</button>
+                    <button type="button" class="sb-pipe-step active" data-craft="extract">04. Extraction</button>
+                    <button type="button" class="sb-pipe-step" data-craft="rosetta">05. Latte Art</button>
+                </div>
+                <div class="sb-rows" id="sb-coffee-out">
+                    <div class="sb-row"><span>3D Scene State</span><span class="sb-tag-ok" id="sb-coffee-scene">Walnut Portafilter • Golden Crema Stream</span></div>
+                    <div class="sb-row"><span>Live Telemetry</span><span class="sb-tag-ok" id="sb-coffee-metric">93°C • 28s Shot • 36g Double Espresso</span></div>
+                </div>
+            `;
+            const craft = {
+                roast: ['Drum Roaster (Green → Dark Arabica)', '208°C Drum Temp • First Crack + Smoke FX'],
+                grind: ['Spinning 64mm Flat Burrs + Hopper', '18.2g Dose • Conical Fine Grind Mound'],
+                extract: ['Walnut Portafilter • Golden Crema Stream', '93°C • 28s Shot • 36g Double Espresso'],
+                rosetta: ['Steamed Microfoam Pitcher Tilt & Pour', '62°C Silky Milk • Procedural Rosetta Art']
+            };
+            container.querySelectorAll('[data-craft]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    container.querySelectorAll('[data-craft]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const [s, m] = craft[btn.dataset.craft] || craft.extract;
+                    const sceneEl = container.querySelector('#sb-coffee-scene');
+                    const metricEl = container.querySelector('#sb-coffee-metric');
+                    if (sceneEl) sceneEl.textContent = s;
+                    if (metricEl) metricEl.textContent = m;
+                });
+            });
+            return;
+        }
+
         // Default interactive architecture telemetry walkthrough for any other project
         container.innerHTML = `
             <div class="sb-header">
