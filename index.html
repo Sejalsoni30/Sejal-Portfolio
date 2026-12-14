@@ -360,27 +360,37 @@
                 <div class="story-grid">
                     <!-- Left: Developer System Console & Actions (Clean tech showcase, no duplicate portrait) -->
                     <div class="story-media-col reveal-left">
-                        <div class="developer-console-card">
-                            <!-- Terminal Titlebar -->
+                        <div class="developer-console-card" id="developer-console-card">
+                            <!-- Terminal Titlebar with Interactive File Tabs & Copy -->
                             <div class="console-titlebar">
                                 <div class="console-dots">
                                     <span class="console-dot dot-red"></span>
                                     <span class="console-dot dot-yellow"></span>
                                     <span class="console-dot dot-green"></span>
                                 </div>
-                                <div class="console-tab">
-                                    <i class="fa-solid fa-code"></i>
-                                    <span>sejal.manifest.ts</span>
+                                <div class="console-tabs-list" role="tablist" aria-label="Architecture Source Files">
+                                    <button type="button" class="console-tab active" role="tab" aria-selected="true" data-console-tab="manifest">
+                                        <i class="fa-solid fa-code"></i>
+                                        <span>sejal.manifest.ts</span>
+                                    </button>
+                                    <button type="button" class="console-tab" role="tab" aria-selected="false" data-console-tab="dedup">
+                                        <i class="fa-solid fa-database"></i>
+                                        <span>dedup.engine.ts</span>
+                                    </button>
+                                    <button type="button" class="console-tab" role="tab" aria-selected="false" data-console-tab="ai">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                        <span>ai.workflow.ts</span>
+                                    </button>
                                 </div>
-                                <div class="console-status">
-                                    <span class="pulse-dot"></span>
-                                    <span>SYSTEM // READY</span>
-                                </div>
+                                <button type="button" class="pm-copy-btn console-copy-btn" id="console-copy-btn" aria-label="Copy source code">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>Copy</span>
+                                </button>
                             </div>
 
-                            <!-- Code Snippet Body -->
-                            <div class="console-body">
-                                <pre class="console-code"><code><span class="code-line"><span class="line-num">01</span><span class="code-keyword">export const</span> <span class="code-const">engineer</span>: <span class="code-type">DeveloperProfile</span> = {</span>
+                            <!-- Code Snippet Body (Truncated by default with Show all toggle) -->
+                            <div class="console-body is-collapsed" id="console-body">
+                                <pre class="console-code" id="console-code-pre"><code id="console-code-content"><span class="code-line"><span class="line-num">01</span><span class="code-keyword">export const</span> <span class="code-const">engineer</span>: <span class="code-type">DeveloperProfile</span> = {</span>
 <span class="code-line"><span class="line-num">02</span>  name: <span class="code-str">"Sejal Soni"</span>,</span>
 <span class="code-line"><span class="line-num">03</span>  degree: <span class="code-str">"B.Tech CSE"</span>, <span class="code-comment">// 8.90 CGPA</span></span>
 <span class="code-line"><span class="line-num">04</span>  role: <span class="code-str">"Full-Stack Architect &amp; UI Craftsman"</span>,</span>
@@ -396,6 +406,18 @@
 <span class="code-line"><span class="line-num">14</span>  impactScore: <span class="code-str">"~35% Redundancy Reduction"</span>,</span>
 <span class="code-line"><span class="line-num">15</span>  status: <span class="code-status-str">"Open for Select Projects &amp; Roles"</span></span>
 <span class="code-line"><span class="line-num">16</span>};</span></code></pre>
+                                <div class="console-fade-mask" id="console-fade-mask" aria-hidden="true"></div>
+                            </div>
+
+                            <div class="console-expand-bar">
+                                <button type="button" class="console-show-all-btn" id="console-show-all-btn" aria-expanded="false">
+                                    <span>Show all</span>
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                                <div class="console-status">
+                                    <span class="pulse-dot"></span>
+                                    <span>SYSTEM // READY</span>
+                                </div>
                             </div>
 
                             <!-- Integrated Telemetry Metrics Bar inside Card -->
@@ -762,25 +784,78 @@
                     <span>LET'S BUILD</span>
                 </div>
 
-                <div class="cta-massive-block reveal-up">
-                    <h2 class="cta-massive-title">
-                        HAVE SOMETHING THE WORLD SAYS CAN'T BE DONE?
-                    </h2>
-                    <p class="cta-massive-desc">
-                        That's usually where I start. I read every message and partner with ambitious teams to engineer software that moves markets.
-                    </p>
+                <div class="pm-split-hero-grid reveal-up">
+                    <!-- Left Split Card: Massive CTA & 1-Click Email Copy -->
+                    <div class="pm-split-card pm-split-card-left">
+                        <h2 class="cta-massive-title">
+                            HAVE SOMETHING THE WORLD SAYS CAN'T BE DONE?
+                        </h2>
+                        <p class="cta-massive-desc">
+                            That's usually where I start. I read every message and partner with ambitious teams to engineer software that moves markets.
+                        </p>
+                        <div>
+                            <a href="mailto:sejalsoni372@gmail.com" class="giant-email-link" id="big-email-cta">
+                                <span>sejalsoni372@gmail.com</span>
+                                <span class="arrow">↗</span>
+                            </a>
+                            <br>
+                            <button class="email-copy-pill" id="copy-email-btn">
+                                <i class="fa-solid fa-copy"></i>
+                                <span id="copy-email-text">Click to copy address</span>
+                            </button>
+                        </div>
+                    </div>
 
-                    <!-- Giant Interactive Email Link -->
-                    <div>
-                        <a href="mailto:sejalsoni372@gmail.com" class="giant-email-link" id="big-email-cta">
-                            <span>sejalsoni372@gmail.com</span>
-                            <span class="arrow">↗</span>
-                        </a>
-                        <br>
-                        <button class="email-copy-pill" id="copy-email-btn">
-                            <i class="fa-solid fa-copy"></i>
-                            <span id="copy-email-text">Click to copy address</span>
-                        </button>
+                    <!-- Right Split Card: Signal-Ember Availability + 3-Column Continuous Marquee Wall -->
+                    <div class="pm-split-card pm-split-card-orange">
+                        <div class="pm-orange-content">
+                            <span class="pm-pro-pill"><i class="fa-solid fa-play"></i> LIVE STACK</span>
+                            <h3 class="pm-orange-title">Production MERN &amp; AI systems ready to ship.</h3>
+                            <p class="pm-orange-desc">From cloud deduplication engines to voice-driven retail POS and real-time 60fps interfaces.</p>
+                            <div class="pm-orange-actions">
+                                <a href="#contact-form" class="pm-orange-btn-dark">
+                                    <span>Start a build</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                                <a href="SEJALSONI_RESUME_NEW.pdf" download="Sejal_Soni_Resume.pdf" class="pm-orange-btn-light">
+                                    <span>Resume PDF</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- 3-Column Vertical Thumbnail Marquee Wall -->
+                        <div class="pm-marquee-wall" aria-hidden="true">
+                            <div class="pm-wall-col wall-up-fast">
+                                <div class="pm-wall-track">
+                                    <img src="AIbackup.png" alt="" loading="eager">
+                                    <img src="shopagent.png" alt="" loading="eager">
+                                    <img src="videoedit.png" alt="" loading="eager">
+                                    <img src="AIbackup.png" alt="" loading="eager">
+                                    <img src="shopagent.png" alt="" loading="eager">
+                                    <img src="videoedit.png" alt="" loading="eager">
+                                </div>
+                            </div>
+                            <div class="pm-wall-col wall-down-slow">
+                                <div class="pm-wall-track">
+                                    <img src="quizwar.png" alt="" loading="eager">
+                                    <img src="portfoliofront.png" alt="" loading="eager">
+                                    <img src="AIteacher.png" alt="" loading="eager">
+                                    <img src="quizwar.png" alt="" loading="eager">
+                                    <img src="portfoliofront.png" alt="" loading="eager">
+                                    <img src="AIteacher.png" alt="" loading="eager">
+                                </div>
+                            </div>
+                            <div class="pm-wall-col wall-up-med">
+                                <div class="pm-wall-track">
+                                    <img src="videoedit.png" alt="" loading="eager">
+                                    <img src="AIbackup.png" alt="" loading="eager">
+                                    <img src="quizwar.png" alt="" loading="eager">
+                                    <img src="videoedit.png" alt="" loading="eager">
+                                    <img src="AIbackup.png" alt="" loading="eager">
+                                    <img src="quizwar.png" alt="" loading="eager">
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -898,6 +973,21 @@
             <span class="footer-copy">&copy; 2026 SEJAL SONI. ALL RIGHTS RESERVED.</span>
         </div>
     </footer>
+
+    <!-- Floating Prompt Motion-Style Availability Toast -->
+    <aside class="pm-floating-toast" id="pm-availability-toast" aria-label="Availability Notice">
+        <div class="pm-toast-top">
+            <span class="pm-toast-badge"><i class="fa-solid fa-play"></i> OPEN</span>
+            <button type="button" class="pm-toast-close" id="pm-toast-close" aria-label="Dismiss availability notice">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <p class="pm-toast-msg">Available for Full-Stack &amp; AI Engineering Roles.</p>
+        <a href="#contact" class="pm-toast-link" id="pm-toast-cta">
+            <span>Let's collaborate</span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </aside>
 
     <!-- Back to Top Button -->
     <button class="back-to-top" id="back-to-top-btn" aria-label="Back to top">

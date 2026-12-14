@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initNavbarScroll();
     initMobileMenu();
     new HeroSection();
+    initStoryConsole();
     initConstellationSection();
     initScrollReveal();
     initVenturesFilter();
@@ -31,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initEmailCopy();
     initContactForm();
     initBackToTop();
+    initAvailabilityToast();
     initProjectDemos();
 
     // Section testing parameter support (e.g. ?preview=ventures)
@@ -331,6 +333,122 @@ function initScrollReveal() {
 }
 
 /* ==========================================================================
+   6A. INTERACTIVE STORY DEVELOPER CONSOLE (TABS + COPY + SHOW ALL)
+   ========================================================================== */
+function initStoryConsole() {
+    const tabs = document.querySelectorAll('[data-console-tab]');
+    const codeContent = document.getElementById('console-code-content');
+    const bodyEl = document.getElementById('console-body');
+    const copyBtn = document.getElementById('console-copy-btn');
+    const showAllBtn = document.getElementById('console-show-all-btn');
+
+    if (!tabs.length || !codeContent || !bodyEl) return;
+
+    const files = {
+        manifest: {
+            raw: `export const engineer: DeveloperProfile = {\n  name: "Sejal Soni",\n  degree: "B.Tech CSE", // 8.90 CGPA\n  role: "Full-Stack Architect & UI Craftsman",\n  coreStack: ["React.js", "Node.js", "TypeScript", "Express", "MongoDB", "REST APIs"],\n  architecturalFocus: [\n    "Low-Latency Distributed Backend",\n    "Cloud Deduplication Architecture",\n    "Fluid 60FPS Micro-Interactions"\n  ],\n  impactScore: "~35% Redundancy Reduction",\n  status: "Open for Select Projects & Roles"\n};`,
+            html: [
+                `<span class="code-keyword">export const</span> <span class="code-const">engineer</span>: <span class="code-type">DeveloperProfile</span> = {`,
+                `  name: <span class="code-str">"Sejal Soni"</span>,`,
+                `  degree: <span class="code-str">"B.Tech CSE"</span>, <span class="code-comment">// 8.90 CGPA</span>`,
+                `  role: <span class="code-str">"Full-Stack Architect &amp; UI Craftsman"</span>,`,
+                `  coreStack: [`,
+                `    <span class="code-str">"React.js"</span>, <span class="code-str">"Node.js"</span>, <span class="code-str">"TypeScript"</span>,`,
+                `    <span class="code-str">"Express"</span>, <span class="code-str">"MongoDB"</span>, <span class="code-str">"REST APIs"</span>`,
+                `  ],`,
+                `  architecturalFocus: [`,
+                `    <span class="code-str">"Low-Latency Distributed Backend"</span>,`,
+                `    <span class="code-str">"Cloud Deduplication Architecture"</span>,`,
+                `    <span class="code-str">"Fluid 60FPS Micro-Interactions"</span>`,
+                `  ],`,
+                `  impactScore: <span class="code-str">"~35% Redundancy Reduction"</span>,`,
+                `  status: <span class="code-status-str">"Open for Select Projects &amp; Roles"</span>`,
+                `};`
+            ]
+        },
+        dedup: {
+            raw: `export async function deduplicateBlock(chunk: Buffer, index: BlockIndex) {\n  const sha256 = await hashDigest(chunk);\n  const existing = await index.findByHash(sha256);\n  if (existing) {\n    await index.incrementRef(existing.blockId);\n    return { deduplicated: true, savedBytes: chunk.byteLength };\n  }\n  const blockId = await vaultStorage.put(sha256, chunk);\n  await index.insert({ blockId, sha256, refs: 1 });\n  return { deduplicated: false, savedBytes: 0 };\n}`,
+            html: [
+                `<span class="code-keyword">export async function</span> <span class="code-const">deduplicateBlock</span>(chunk: <span class="code-type">Buffer</span>, index: <span class="code-type">BlockIndex</span>) {`,
+                `  <span class="code-keyword">const</span> sha256 = <span class="code-keyword">await</span> hashDigest(chunk);`,
+                `  <span class="code-keyword">const</span> existing = <span class="code-keyword">await</span> index.findByHash(sha256);`,
+                `  <span class="code-keyword">if</span> (existing) {`,
+                `    <span class="code-keyword">await</span> index.incrementRef(existing.blockId);`,
+                `    <span class="code-keyword">return</span> { deduplicated: <span class="code-const">true</span>, savedBytes: chunk.byteLength };`,
+                `  }`,
+                `  <span class="code-keyword">const</span> blockId = <span class="code-keyword">await</span> vaultStorage.put(sha256, chunk);`,
+                `  <span class="code-keyword">await</span> index.insert({ blockId, sha256, refs: 1 });`,
+                `  <span class="code-keyword">return</span> { deduplicated: <span class="code-const">false</span>, savedBytes: 0 };`,
+                `}`
+            ]
+        },
+        ai: {
+            raw: `export const voicePosPipeline = {\n  input: "Web Speech Stream -> Gemini Intent Parser",\n  latencyTargetMs: 180,\n  schema: ["itemName", "qty", "unitPrice", "gstRate"],\n  reconcileInventory: true,\n  fallback: "Deterministic Regex + Offline Queue"\n};`,
+            html: [
+                `<span class="code-keyword">export const</span> <span class="code-const">voicePosPipeline</span> = {`,
+                `  input: <span class="code-str">"Web Speech Stream -&gt; Gemini Intent Parser"</span>,`,
+                `  latencyTargetMs: <span class="code-const">180</span>,`,
+                `  schema: [<span class="code-str">"itemName"</span>, <span class="code-str">"qty"</span>, <span class="code-str">"unitPrice"</span>, <span class="code-str">"gstRate"</span>],`,
+                `  reconcileInventory: <span class="code-const">true</span>,`,
+                `  fallback: <span class="code-str">"Deterministic Regex + Offline Queue"</span>`,
+                `};`
+            ]
+        }
+    };
+
+    let activeKey = 'manifest';
+
+    const renderLines = (lines) => lines
+        .map((line, idx) => `<span class="code-line"><span class="line-num">${String(idx + 1).padStart(2, '0')}</span>${line}</span>`)
+        .join('');
+
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            const nextKey = tab.dataset.consoleTab;
+            if (!files[nextKey] || nextKey === activeKey) return;
+            activeKey = nextKey;
+
+            tabs.forEach((t) => {
+                const isActive = t === tab;
+                t.classList.toggle('active', isActive);
+                t.setAttribute('aria-selected', String(isActive));
+            });
+
+            bodyEl.classList.add('is-fading');
+            setTimeout(() => {
+                codeContent.innerHTML = renderLines(files[activeKey].html);
+                bodyEl.classList.remove('is-fading');
+            }, 140);
+        });
+    });
+
+    if (showAllBtn) {
+        showAllBtn.addEventListener('click', () => {
+            const expanded = !bodyEl.classList.contains('is-collapsed');
+            bodyEl.classList.toggle('is-collapsed', expanded);
+            showAllBtn.setAttribute('aria-expanded', String(!expanded));
+            const label = showAllBtn.querySelector('span');
+            if (label) label.textContent = !expanded ? 'Show less' : 'Show all';
+        });
+    }
+
+    if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+            const raw = files[activeKey]?.raw || '';
+            try {
+                await navigator.clipboard.writeText(raw);
+            } catch (_) {}
+            copyBtn.classList.add('is-copied');
+            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>Copied</span>';
+            setTimeout(() => {
+                copyBtn.classList.remove('is-copied');
+                copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i><span>Copy</span>';
+            }, 2000);
+        });
+    }
+}
+
+/* ==========================================================================
    6B. PROJECT CONSTELLATION SECTION ENGINE
    ========================================================================== */
 function initConstellationSection() {
@@ -553,6 +671,30 @@ function initBackToTop() {
 
     btn.addEventListener('click', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+}
+
+function initAvailabilityToast() {
+    const toast = document.getElementById('pm-availability-toast');
+    const closeBtn = document.getElementById('pm-toast-close');
+    const ctaLink = document.getElementById('pm-toast-cta');
+    if (!toast) return;
+
+    if (sessionStorage.getItem('pm-toast-dismissed') === '1') {
+        toast.classList.add('is-dismissed');
+        toast.setAttribute('aria-hidden', 'true');
+        return;
+    }
+
+    const dismiss = () => {
+        toast.classList.add('is-dismissed');
+        toast.setAttribute('aria-hidden', 'true');
+        sessionStorage.setItem('pm-toast-dismissed', '1');
+    };
+
+    closeBtn?.addEventListener('click', dismiss);
+    ctaLink?.addEventListener('click', () => {
+        setTimeout(dismiss, 450);
     });
 }
 

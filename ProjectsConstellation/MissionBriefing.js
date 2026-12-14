@@ -1,15 +1,13 @@
 /**
  * ==============================================================================
- * PROJECT CONSTELLATION — MISSION BRIEFING PANEL (CASE-STUDY INSPECTOR)
+ * PROJECT CONSTELLATION — PROMPT MOTION SPLIT-PANE CASE-STUDY MODAL
  * ==============================================================================
- * Slide-in drawer (desktop) and bottom-sheet (mobile) showcasing in-depth
- * project telemetry, problem/solution/impact, tech stack, and interactive links.
- * Features:
- *  - Cinematic entrance with backdrop blur
- *  - Screenshot showcase with scanlines and glow
- *  - Problem Matrix -> Architectural Solution -> Measurable Impact
- *  - Next/Previous mission navigation with keyboard arrows
- *  - Strict ARIA dialog compliance & focus trap
+ * Centered Split-Pane Inspector Dialog (desktop) & clean sheet (mobile):
+ *  - Left Pane: Framed 16:9 Media Stage + Hover Scrub/Telemetry Bar + Live Interactive Sandbox Tab
+ *  - Right Pane: Creator/Project Header, Clickable Stack Pills, Warm GitHub Banner,
+ *                Copyable Architecture Spec with "Show all" Expand Toggle, Metadata Table,
+ *                and Pinned Circular Prev/Next Stepper Buttons
+ *  - Keyboard accessible (Esc, ArrowLeft, ArrowRight) + 200ms content fade transitions
  * ==============================================================================
  */
 
@@ -25,6 +23,10 @@ export class MissionBriefing {
         this.currentProject = null;
         this.isOpen = false;
         this.lastFocusedElement = null;
+        this.activeStageMode = 'preview'; // 'preview' | 'sandbox'
+        this.isPreviewPaused = false;
+        this.previewSweepTimer = null;
+        this.previewStep = 0;
 
         this.init();
     }
@@ -40,134 +42,226 @@ export class MissionBriefing {
         this.overlay.setAttribute('aria-hidden', 'true');
 
         this.panel = document.createElement('div');
-        this.panel.className = 'mission-briefing-panel';
+        this.panel.className = 'mission-briefing-panel pm-split-modal';
         this.panel.setAttribute('role', 'dialog');
         this.panel.setAttribute('aria-modal', 'true');
         this.panel.setAttribute('aria-labelledby', 'briefing-title');
         this.panel.tabIndex = -1;
 
         this.panel.innerHTML = `
-            <!-- Mobile Drag Handle -->
             <div class="briefing-drag-bar" aria-hidden="true"></div>
 
-            <!-- Panel Header -->
-            <div class="briefing-header">
-                <div class="briefing-meta-row">
-                    <span class="briefing-code" id="briefing-code">PRJ-01 // TELEMETRY</span>
-                    <span class="briefing-status-pill" id="briefing-status">LIVE SYSTEM</span>
+            <!-- LEFT PANE: Framed Stage + Hover Control Bar + Interactive Live Sandbox -->
+            <div class="pm-modal-stage-pane">
+                <div class="pm-stage-topbar">
+                    <div class="pm-stage-mode-pills" role="tablist" aria-label="Stage Mode">
+                        <button type="button" class="pm-stage-tab active" data-stage-mode="preview" role="tab" aria-selected="true">
+                            <i class="fa-solid fa-play"></i>
+                            <span>Preview</span>
+                        </button>
+                        <button type="button" class="pm-stage-tab" data-stage-mode="sandbox" role="tab" aria-selected="false">
+                            <i class="fa-solid fa-flask"></i>
+                            <span>Interactive Sandbox</span>
+                        </button>
+                    </div>
+                    <span class="pm-stage-code" id="briefing-code">PRJ-01 // TELEMETRY</span>
                 </div>
-                <div class="briefing-title-row">
-                    <h3 class="briefing-title" id="briefing-title">Project Title</h3>
-                    <button type="button" class="briefing-close-btn" id="briefing-close-btn" aria-label="Close Mission Briefing (Esc)">
-                        <i class="fa-solid fa-xmark"></i>
-                        <span class="esc-hint">ESC</span>
-                    </button>
+
+                <div class="pm-stage-canvas-wrap" id="pm-stage-preview-wrap">
+                    <div class="pm-stage-frame">
+                        <div class="media-viewport" id="pm-media-viewport">
+                            <img src="" alt="" id="briefing-img" class="briefing-image" loading="lazy">
+                            <div class="media-scanline" aria-hidden="true"></div>
+                            <div class="pm-stage-callout-overlay" id="pm-stage-callout">
+                                <span class="pm-callout-kicker" id="pm-callout-kicker">[01] PROBLEM</span>
+                                <p class="pm-callout-text" id="pm-callout-text"></p>
+                            </div>
+                            <!-- Prompt Motion-style Hover Bottom Player Controls -->
+                            <div class="pm-video-controls" id="pm-video-controls">
+                                <button type="button" class="pm-vc-btn" id="pm-vc-play-btn" aria-label="Pause stage walkthrough">
+                                    <i class="fa-solid fa-pause"></i>
+                                </button>
+                                <input type="range" min="0" max="2" step="1" value="0" class="pm-vc-scrubber" id="pm-vc-scrubber" aria-label="Scrub case study stage">
+                                <span class="pm-vc-time" id="pm-vc-step-label">01 / 03</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <p class="briefing-tagline" id="briefing-tagline">One line summary of this architecture.</p>
+
+                <!-- Live Interactive Sandbox Viewport -->
+                <div class="pm-sandbox-wrap is-hidden" id="pm-sandbox-wrap">
+                    <div class="pm-sandbox-shell" id="pm-sandbox-viewport"></div>
+                </div>
             </div>
 
-            <!-- Scrollable Body -->
-            <div class="briefing-body">
-                <!-- Media Preview Window -->
-                <div class="briefing-media-frame">
-                    <div class="media-viewport">
-                        <img src="" alt="" id="briefing-img" class="briefing-image" loading="lazy">
-                        <div class="media-scanline" aria-hidden="true"></div>
-                        <div class="media-hud-overlay" aria-hidden="true">
-                            <span class="hud-tag top-left">REC // 60FPS</span>
-                            <span class="hud-tag top-right" id="briefing-category-tag">AI SYSTEMS</span>
-                            <span class="hud-crosshair center">+</span>
+            <!-- RIGHT PANE: Prompt Motion-Style Metadata, Copyable Spec & Prev/Next Steppers -->
+            <div class="pm-modal-sidebar">
+                <div class="pm-sidebar-scroll" id="pm-sidebar-content">
+                    <!-- Creator / Repo Header + Floating Close -->
+                    <div class="pm-sidebar-top">
+                        <div class="pm-creator-row">
+                            <span class="pm-creator-dot" id="pm-modal-avatar">S</span>
+                            <div class="pm-creator-meta">
+                                <span class="pm-creator-name">Sejal Soni</span>
+                                <span class="pm-creator-sub" id="pm-modal-handle">@Sejalsoni30</span>
+                            </div>
+                        </div>
+                        <div class="pm-top-actions">
+                            <a href="#" target="_blank" rel="noopener noreferrer" class="pm-view-live-link" id="briefing-live-btn">
+                                <span>Live Demo</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                            <button type="button" class="briefing-close-btn pm-modal-close" id="briefing-close-btn" aria-label="Close (Esc)">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
                         </div>
                     </div>
-                </div>
 
-                <!-- Problem -> Solution -> Impact Matrix -->
-                <div class="briefing-matrix">
-                    <div class="matrix-card card-problem">
-                        <div class="matrix-label">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
-                            <span>[01] PROBLEM MATRIX</span>
-                        </div>
-                        <p class="matrix-text" id="briefing-problem"></p>
+                    <!-- Title & Tagline -->
+                    <div class="pm-title-block">
+                        <h3 class="briefing-title" id="briefing-title">Project Title</h3>
+                        <p class="briefing-tagline" id="briefing-tagline">Project summary.</p>
                     </div>
 
-                    <div class="matrix-card card-solution">
-                        <div class="matrix-label">
-                            <i class="fa-solid fa-microchip"></i>
-                            <span>[02] ARCHITECTURAL SOLUTION</span>
-                        </div>
-                        <p class="matrix-text" id="briefing-solution"></p>
-                    </div>
-
-                    <div class="matrix-card card-impact">
-                        <div class="matrix-label">
-                            <i class="fa-solid fa-chart-line"></i>
-                            <span>[03] MEASURABLE IMPACT</span>
-                        </div>
-                        <p class="matrix-text" id="briefing-impact"></p>
-                    </div>
-                </div>
-
-                <!-- Tech Stack Arsenal -->
-                <div class="briefing-section">
-                    <h5 class="briefing-section-title">CORE ARSENAL &amp; DEPENDENCIES</h5>
+                    <!-- Clickable Rounded Stack Pills -->
                     <div class="briefing-tech-chips" id="briefing-tech-chips"></div>
+
+                    <!-- Warm Callout Banner (Prompt Motion "stronger version" style link) -->
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="pm-warm-callout" id="briefing-github-btn">
+                        <span>Inspect full source &amp; architecture on GitHub</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+
+                    <!-- Copyable Case-Study Brief Box with Show All Expand Toggle -->
+                    <div class="pm-prompt-block">
+                        <div class="pm-prompt-header">
+                            <span class="pm-prompt-label">Architecture Brief</span>
+                            <div class="pm-prompt-actions">
+                                <button type="button" class="pm-sandbox-jump" id="pm-jump-sandbox-btn">Try Demo</button>
+                                <button type="button" class="pm-copy-btn" id="pm-spec-copy-btn" aria-label="Copy architecture brief">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>Copy</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="pm-spec-box is-collapsed" id="pm-spec-box">
+                            <div class="pm-spec-item">
+                                <strong class="spec-kicker kicker-problem">[01] Problem</strong>
+                                <p id="briefing-problem"></p>
+                            </div>
+                            <div class="pm-spec-item">
+                                <strong class="spec-kicker kicker-solution">[02] Solution</strong>
+                                <p id="briefing-solution"></p>
+                            </div>
+                            <div class="pm-spec-item">
+                                <strong class="spec-kicker kicker-impact">[03] Impact</strong>
+                                <p id="briefing-impact"></p>
+                            </div>
+                        </div>
+                        <button type="button" class="pm-show-all-btn" id="pm-spec-show-all" aria-expanded="false">
+                            <span>Show all</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                    </div>
+
+                    <!-- Clean Metadata Table -->
+                    <div class="pm-meta-table">
+                        <div class="pm-meta-row">
+                            <span class="pm-meta-key">Category</span>
+                            <span class="pm-meta-val" id="briefing-category-tag">AI SYSTEMS</span>
+                        </div>
+                        <div class="pm-meta-row">
+                            <span class="pm-meta-key">Status</span>
+                            <span class="briefing-status-pill" id="briefing-status">LIVE</span>
+                        </div>
+                        <div class="pm-meta-row">
+                            <span class="pm-meta-key">Year</span>
+                            <span class="pm-meta-val" id="pm-meta-year">2026</span>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Action Launch Buttons -->
-                <div class="briefing-actions">
-                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary briefing-btn-live" id="briefing-live-btn">
-                        <span>Launch Live System</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                    </a>
-                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline briefing-btn-github" id="briefing-github-btn">
-                        <i class="fa-brands fa-github"></i>
-                        <span>Inspect Repository</span>
-                    </a>
+                <!-- Pinned Bottom Stepper Footer (Circular Prev/Next + Dots) -->
+                <div class="pm-sidebar-footer">
+                    <div class="briefing-nav-dots" id="briefing-nav-dots" aria-hidden="true"></div>
+                    <div class="pm-stepper-btns">
+                        <button type="button" class="pm-circle-step-btn" id="briefing-prev-btn" aria-label="Previous entry" title="Previous entry (←)">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="pm-circle-step-btn" id="briefing-next-btn" aria-label="Next entry" title="Next entry (→)">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
                 </div>
-            </div>
-
-            <!-- Navigation Controls Footer -->
-            <div class="briefing-footer">
-                <button type="button" class="briefing-nav-btn prev-btn" id="briefing-prev-btn" aria-label="Previous Project">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    <div class="nav-text-col">
-                        <span class="nav-sub">PREV MISSION</span>
-                        <span class="nav-target-name" id="briefing-prev-name">Prev</span>
-                    </div>
-                </button>
-
-                <div class="briefing-nav-dots" id="briefing-nav-dots" aria-hidden="true"></div>
-
-                <button type="button" class="briefing-nav-btn next-btn" id="briefing-next-btn" aria-label="Next Project">
-                    <div class="nav-text-col" style="text-align: right;">
-                        <span class="nav-sub">NEXT MISSION</span>
-                        <span class="nav-target-name" id="briefing-next-name">Next</span>
-                    </div>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
             </div>
         `;
 
-        this.container.appendChild(this.overlay);
-        this.container.appendChild(this.panel);
+        document.body.appendChild(this.overlay);
+        document.body.appendChild(this.panel);
     }
 
     bindEvents() {
-        const closeBtn = this.panel.querySelector('#briefing-close-btn');
-        closeBtn.addEventListener('click', () => this.close());
+        this.panel.querySelector('#briefing-close-btn')?.addEventListener('click', () => this.close());
         this.overlay.addEventListener('click', () => this.close());
 
-        const prevBtn = this.panel.querySelector('#briefing-prev-btn');
-        prevBtn.addEventListener('click', () => this.navigateAdjacent('prev'));
+        this.panel.querySelector('#briefing-prev-btn')?.addEventListener('click', () => this.navigateAdjacent('prev'));
+        this.panel.querySelector('#briefing-next-btn')?.addEventListener('click', () => this.navigateAdjacent('next'));
 
-        const nextBtn = this.panel.querySelector('#briefing-next-btn');
-        nextBtn.addEventListener('click', () => this.navigateAdjacent('next'));
+        // Stage mode switcher (Preview vs Interactive Sandbox)
+        this.panel.querySelectorAll('[data-stage-mode]').forEach(btn => {
+            btn.addEventListener('click', () => this.setStageMode(btn.dataset.stageMode));
+        });
 
-        // Global Keydown Handler
+        this.panel.querySelector('#pm-jump-sandbox-btn')?.addEventListener('click', () => {
+            this.setStageMode(this.activeStageMode === 'sandbox' ? 'preview' : 'sandbox');
+        });
+
+        // Video-like scrubber & play/pause for case study stages
+        const playBtn = this.panel.querySelector('#pm-vc-play-btn');
+        const scrubber = this.panel.querySelector('#pm-vc-scrubber');
+
+        playBtn?.addEventListener('click', () => {
+            this.isPreviewPaused = !this.isPreviewPaused;
+            playBtn.innerHTML = this.isPreviewPaused
+                ? '<i class="fa-solid fa-play"></i>'
+                : '<i class="fa-solid fa-pause"></i>';
+            playBtn.setAttribute('aria-label', this.isPreviewPaused ? 'Play stage walkthrough' : 'Pause stage walkthrough');
+        });
+
+        scrubber?.addEventListener('input', (e) => {
+            this.previewStep = Number(e.target.value) || 0;
+            this.updatePreviewCallout();
+        });
+
+        // Copy spec button
+        const copyBtn = this.panel.querySelector('#pm-spec-copy-btn');
+        copyBtn?.addEventListener('click', async () => {
+            if (!this.currentProject) return;
+            const text = `${this.currentProject.title} — ${this.currentProject.tagline}\n\nProblem: ${this.currentProject.problem}\nSolution: ${this.currentProject.solution}\nImpact: ${this.currentProject.impact}\nStack: ${(this.currentProject.techStack || []).join(', ')}`;
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (_) {}
+            copyBtn.classList.add('is-copied');
+            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>Copied</span>';
+            setTimeout(() => {
+                copyBtn.classList.remove('is-copied');
+                copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i><span>Copy</span>';
+            }, 2000);
+        });
+
+        // Show all toggle
+        const showAllBtn = this.panel.querySelector('#pm-spec-show-all');
+        const specBox = this.panel.querySelector('#pm-spec-box');
+        showAllBtn?.addEventListener('click', () => {
+            const collapsed = specBox.classList.contains('is-collapsed');
+            specBox.classList.toggle('is-collapsed', !collapsed);
+            showAllBtn.setAttribute('aria-expanded', String(collapsed));
+            const label = showAllBtn.querySelector('span');
+            if (label) label.textContent = collapsed ? 'Show less' : 'Show all';
+        });
+
         this.handleKeyDown = (e) => {
             if (!this.isOpen) return;
-
             if (e.key === 'Escape') {
                 e.preventDefault();
                 this.close();
@@ -182,35 +276,101 @@ export class MissionBriefing {
         window.addEventListener('keydown', this.handleKeyDown);
     }
 
+    setStageMode(mode) {
+        this.activeStageMode = mode === 'sandbox' ? 'sandbox' : 'preview';
+        this.panel.querySelectorAll('[data-stage-mode]').forEach(btn => {
+            const active = btn.dataset.stageMode === this.activeStageMode;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-selected', String(active));
+        });
+
+        const previewWrap = this.panel.querySelector('#pm-stage-preview-wrap');
+        const sandboxWrap = this.panel.querySelector('#pm-sandbox-wrap');
+        const jumpBtn = this.panel.querySelector('#pm-jump-sandbox-btn');
+
+        const isSandbox = this.activeStageMode === 'sandbox';
+        previewWrap?.classList.toggle('is-hidden', isSandbox);
+        sandboxWrap?.classList.toggle('is-hidden', !isSandbox);
+        if (jumpBtn) jumpBtn.textContent = isSandbox ? 'Show Preview' : 'Try Demo';
+
+        if (isSandbox && this.currentProject) {
+            this.renderSandbox(this.currentProject);
+        }
+    }
+
+    startPreviewSweep() {
+        this.stopPreviewSweep();
+        this.previewStep = 0;
+        this.updatePreviewCallout();
+        this.previewSweepTimer = setInterval(() => {
+            if (!this.isOpen || this.isPreviewPaused || this.activeStageMode !== 'preview') return;
+            this.previewStep = (this.previewStep + 1) % 3;
+            this.updatePreviewCallout();
+        }, 3200);
+    }
+
+    stopPreviewSweep() {
+        if (this.previewSweepTimer) {
+            clearInterval(this.previewSweepTimer);
+            this.previewSweepTimer = null;
+        }
+    }
+
+    updatePreviewCallout() {
+        if (!this.currentProject) return;
+        const stages = [
+            { kicker: '[01] PROBLEM', text: this.currentProject.problem },
+            { kicker: '[02] ARCHITECTURE', text: this.currentProject.solution },
+            { kicker: '[03] MEASURABLE IMPACT', text: this.currentProject.impact }
+        ];
+        const s = stages[this.previewStep] || stages[0];
+        const kickerEl = this.panel.querySelector('#pm-callout-kicker');
+        const textEl = this.panel.querySelector('#pm-callout-text');
+        const scrubber = this.panel.querySelector('#pm-vc-scrubber');
+        const stepLbl = this.panel.querySelector('#pm-vc-step-label');
+
+        if (kickerEl) kickerEl.textContent = s.kicker;
+        if (textEl) textEl.textContent = s.text;
+        if (scrubber) scrubber.value = String(this.previewStep);
+        if (stepLbl) stepLbl.textContent = `0${this.previewStep + 1} / 03`;
+    }
+
     open(project) {
         if (!project) return;
         this.lastFocusedElement = document.activeElement;
         this.currentProject = project;
         this.isOpen = true;
-
+        this.isPreviewPaused = false;
+        this.setStageMode('preview');
         this.renderProject(project);
+        this.startPreviewSweep();
 
         this.overlay.classList.add('open');
         this.panel.classList.add('open');
         this.overlay.setAttribute('aria-hidden', 'false');
         this.panel.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
 
-        // Focus close button or panel for keyboard accessibility
         setTimeout(() => {
-            const closeBtn = this.panel.querySelector('#briefing-close-btn');
-            if (closeBtn) closeBtn.focus();
-        }, 150);
+            this.panel.querySelector('#briefing-close-btn')?.focus();
+        }, 140);
     }
 
     renderProject(project) {
         const catConfig = CATEGORY_CONFIG[project.category] || CATEGORY_CONFIG.all;
         const projectIndex = this.projects.findIndex(p => p.id === project.id) + 1;
-        const total = this.projects.length;
 
-        // Header info
-        this.panel.querySelector('#briefing-code').textContent = 
+        this.panel.querySelector('#briefing-code').textContent =
             `PRJ-0${projectIndex} // ${project.id.toUpperCase()}`;
-        
+
+        const avatarEl = this.panel.querySelector('#pm-modal-avatar');
+        if (avatarEl) {
+            avatarEl.textContent = project.title.charAt(0);
+            avatarEl.style.background = catConfig.color;
+        }
+        const handleEl = this.panel.querySelector('#pm-modal-handle');
+        if (handleEl) handleEl.textContent = project.handle || `@${project.id}`;
+
         const statusEl = this.panel.querySelector('#briefing-status');
         statusEl.textContent = project.status.toUpperCase();
         statusEl.className = `briefing-status-pill status-${project.status.toLowerCase().replace(/\s+/g, '-')}`;
@@ -218,27 +378,26 @@ export class MissionBriefing {
         this.panel.querySelector('#briefing-title').textContent = project.title;
         this.panel.querySelector('#briefing-tagline').textContent = project.tagline;
 
-        // Image & HUD
         const imgEl = this.panel.querySelector('#briefing-img');
         imgEl.src = project.image || 'AIbackup.png';
         imgEl.alt = `${project.title} screenshot`;
 
         const catTagEl = this.panel.querySelector('#briefing-category-tag');
-        catTagEl.textContent = catConfig.label.toUpperCase();
+        catTagEl.textContent = catConfig.label;
         catTagEl.style.color = catConfig.color;
 
-        // Core Matrix
+        const yearEl = this.panel.querySelector('#pm-meta-year');
+        if (yearEl) yearEl.textContent = project.dateLabel || '2026';
+
         this.panel.querySelector('#briefing-problem').textContent = project.problem;
         this.panel.querySelector('#briefing-solution').textContent = project.solution;
         this.panel.querySelector('#briefing-impact').textContent = project.impact;
 
-        // Tech chips
         const chipsContainer = this.panel.querySelector('#briefing-tech-chips');
-        chipsContainer.innerHTML = (project.techStack || []).map(t => 
+        chipsContainer.innerHTML = (project.techStack || []).map(t =>
             `<span class="briefing-chip">${t}</span>`
         ).join('');
 
-        // Action links
         const liveBtn = this.panel.querySelector('#briefing-live-btn');
         if (project.liveUrl) {
             liveBtn.href = project.liveUrl;
@@ -248,52 +407,223 @@ export class MissionBriefing {
         }
 
         const githubBtn = this.panel.querySelector('#briefing-github-btn');
-        if (project.githubUrl) {
-            githubBtn.href = project.githubUrl;
-            githubBtn.style.display = 'inline-flex';
-        } else {
-            githubBtn.style.display = 'none';
+        if (githubBtn) {
+            githubBtn.href = project.githubUrl || 'https://github.com/Sejalsoni30';
         }
 
-        // Previous & Next Mission Links
-        const { prev, next } = getAdjacentProjects(project.id);
-        this.panel.querySelector('#briefing-prev-name').textContent = prev.title;
-        this.panel.querySelector('#briefing-next-name').textContent = next.title;
+        // Reset collapsible spec box on project change
+        const specBox = this.panel.querySelector('#pm-spec-box');
+        const showAllBtn = this.panel.querySelector('#pm-spec-show-all');
+        specBox?.classList.add('is-collapsed');
+        if (showAllBtn) {
+            showAllBtn.setAttribute('aria-expanded', 'false');
+            const lbl = showAllBtn.querySelector('span');
+            if (lbl) lbl.textContent = 'Show all';
+        }
 
-        // Progress dots
         const dotsContainer = this.panel.querySelector('#briefing-nav-dots');
-        dotsContainer.innerHTML = this.projects.map((p, i) => `
-            <span class="briefing-dot ${p.id === project.id ? 'active' : ''}" title="${p.title}"></span>
-        `).join('');
+        if (dotsContainer) {
+            dotsContainer.innerHTML = this.projects.map(p =>
+                `<span class="briefing-dot ${p.id === project.id ? 'active' : ''}"></span>`
+            ).join('');
+        }
+
+        this.updatePreviewCallout();
+        if (this.activeStageMode === 'sandbox') {
+            this.renderSandbox(project);
+        }
+    }
+
+    renderSandbox(project) {
+        const container = this.panel.querySelector('#pm-sandbox-viewport');
+        if (!container) return;
+
+        if (project.id === 'skyguard-ai') {
+            container.innerHTML = `
+                <div class="sb-header">
+                    <span class="sb-title"><i class="fa-solid fa-shield-halved"></i> SkyGuard Block Deduplication Engine</span>
+                    <span class="sb-badge">SHA-256 CHUNKING</span>
+                </div>
+                <div class="sb-meter-row">
+                    <div class="sb-meter-labels">
+                        <span>Repository Storage Usage</span>
+                        <strong id="sb-dedup-val">7.8 GB / 10.0 GB</strong>
+                    </div>
+                    <div class="sb-progress-track">
+                        <div class="sb-progress-fill" id="sb-dedup-bar" style="width: 78%;"></div>
+                    </div>
+                </div>
+                <div class="sb-rows" id="sb-dedup-rows">
+                    <div class="sb-row"><span>production_db_snapshot.tar</span><span class="sb-tag-ok">2.1 GB • Unique</span></div>
+                    <div class="sb-row"><span>production_db_copy.tar</span><span class="sb-tag-warn" id="sb-dup-tag">2.1 GB • Duplicate Block</span></div>
+                    <div class="sb-row"><span>training_assets_v4.zip</span><span class="sb-tag-ok">3.6 GB • Unique</span></div>
+                </div>
+                <button type="button" class="btn btn-primary sb-action-btn" id="sb-run-dedup">
+                    <i class="fa-solid fa-bolt"></i> Run Deduplication Pass
+                </button>
+            `;
+            const btn = container.querySelector('#sb-run-dedup');
+            btn?.addEventListener('click', () => {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Hashing chunks...';
+                setTimeout(() => {
+                    const bar = container.querySelector('#sb-dedup-bar');
+                    const val = container.querySelector('#sb-dedup-val');
+                    const dup = container.querySelector('#sb-dup-tag');
+                    if (bar) {
+                        bar.style.width = '57%';
+                        bar.style.background = '#10b981';
+                    }
+                    if (val) val.textContent = '5.7 GB / 10.0 GB (35% Saved)';
+                    if (dup) {
+                        dup.textContent = '0.0 GB • Deduplicated Ref';
+                        dup.className = 'sb-tag-ok';
+                    }
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> 2.1 GB Reclaimed';
+                }, 800);
+            });
+            return;
+        }
+
+        if (project.id === 'shopsmart-ai') {
+            container.innerHTML = `
+                <div class="sb-header">
+                    <span class="sb-title"><i class="fa-solid fa-microphone-lines"></i> AI Dukandaar Voice-to-Bill POS</span>
+                    <span class="sb-badge">GEMINI + WEB SPEECH</span>
+                </div>
+                <p class="sb-hint">Tap a voice utterance to parse structured GST invoice items in real time:</p>
+                <div class="sb-chip-actions">
+                    <button type="button" class="sb-voice-chip" data-voice="2 Basmati Rice 5kg, 1 Mustard Oil 1L">"Add 2 Basmati Rice &amp; 1 Mustard Oil"</button>
+                    <button type="button" class="sb-voice-chip" data-voice="3 Sugar Packs, 2 Green Tea Box">"Add 3 Sugar Packs &amp; 2 Green Tea"</button>
+                </div>
+                <div class="sb-rows" id="sb-pos-bill">
+                    <div class="sb-row"><span>Waiting for voice command...</span><span class="sb-tag-ok">₹0.00</span></div>
+                </div>
+            `;
+            const itemsMap = {
+                '2 Basmati Rice 5kg, 1 Mustard Oil 1L': [
+                    { name: 'Basmati Rice (5kg) × 2', price: 960 },
+                    { name: 'Mustard Oil (1L) × 1', price: 185 }
+                ],
+                '3 Sugar Packs, 2 Green Tea Box': [
+                    { name: 'Refined Sugar (1kg) × 3', price: 144 },
+                    { name: 'Green Tea Box × 2', price: 320 }
+                ]
+            };
+            container.querySelectorAll('.sb-voice-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const list = itemsMap[chip.dataset.voice] || [];
+                    const total = list.reduce((s, x) => s + x.price, 0);
+                    const gst = Math.round(total * 0.05);
+                    const billEl = container.querySelector('#sb-pos-bill');
+                    if (billEl) {
+                        billEl.innerHTML = list.map(i =>
+                            `<div class="sb-row"><span>✓ ${i.name}</span><span>₹${i.price}.00</span></div>`
+                        ).join('') + `<div class="sb-row sb-row-total"><strong>Total (incl. 5% GST ₹${gst})</strong><strong class="sb-tag-ok">₹${total + gst}.00</strong></div>`;
+                    }
+                });
+            });
+            return;
+        }
+
+        if (project.id === 'visionai') {
+            container.innerHTML = `
+                <div class="sb-header">
+                    <span class="sb-title"><i class="fa-solid fa-sliders"></i> VisionAI Live Shader &amp; LUT Studio</span>
+                    <span class="sb-badge">REAL-TIME FILTER</span>
+                </div>
+                <div class="sb-shader-stage">
+                    <img src="${project.image}" alt="Shader preview" id="sb-shader-img">
+                </div>
+                <div class="sb-sliders">
+                    <label>Brightness <input type="range" min="70" max="140" value="100" id="sb-bright"></label>
+                    <label>Contrast <input type="range" min="80" max="150" value="105" id="sb-contrast"></label>
+                    <label>Warmth <input type="range" min="0" max="60" value="10" id="sb-sepia"></label>
+                </div>
+            `;
+            const img = container.querySelector('#sb-shader-img');
+            const updateFilter = () => {
+                const b = container.querySelector('#sb-bright')?.value || 100;
+                const c = container.querySelector('#sb-contrast')?.value || 105;
+                const s = container.querySelector('#sb-sepia')?.value || 10;
+                if (img) img.style.filter = `brightness(${b}%) contrast(${c}%) sepia(${s}%)`;
+            };
+            container.querySelectorAll('input[type="range"]').forEach(r => r.addEventListener('input', updateFilter));
+            updateFilter();
+            return;
+        }
+
+        // Default interactive architecture telemetry walkthrough for any other project
+        container.innerHTML = `
+            <div class="sb-header">
+                <span class="sb-title"><i class="fa-solid fa-diagram-next"></i> ${project.title} — System Telemetry</span>
+                <span class="sb-badge">${project.status.toUpperCase()}</span>
+            </div>
+            <div class="sb-pipeline">
+                <button type="button" class="sb-pipe-step active" data-pipe="0">01. Input &amp; Ingestion</button>
+                <button type="button" class="sb-pipe-step" data-pipe="1">02. Core Engine</button>
+                <button type="button" class="sb-pipe-step" data-pipe="2">03. Verified Output</button>
+            </div>
+            <div class="sb-rows">
+                <div class="sb-row" id="sb-pipe-detail"><span>${project.problem}</span></div>
+            </div>
+            <div class="sb-chip-actions">
+                ${(project.techStack || []).map(t => `<span class="briefing-chip">${t}</span>`).join('')}
+            </div>
+        `;
+        const details = [project.problem, project.solution, project.impact];
+        container.querySelectorAll('.sb-pipe-step').forEach(btn => {
+            btn.addEventListener('click', () => {
+                container.querySelectorAll('.sb-pipe-step').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const detailEl = container.querySelector('#sb-pipe-detail');
+                if (detailEl) detailEl.innerHTML = `<span>${details[Number(btn.dataset.pipe) || 0]}</span>`;
+            });
+        });
     }
 
     navigateAdjacent(direction) {
         if (!this.currentProject) return;
         const { prev, next } = getAdjacentProjects(this.currentProject.id);
         const target = direction === 'prev' ? prev : next;
-        this.currentProject = target;
-        this.renderProject(target);
-        this.onNavigate(target);
+
+        const sidebarContent = this.panel.querySelector('#pm-sidebar-content');
+        if (sidebarContent) {
+            sidebarContent.classList.add('is-fading');
+            setTimeout(() => {
+                this.currentProject = target;
+                this.renderProject(target);
+                sidebarContent.classList.remove('is-fading');
+                this.onNavigate(target);
+            }, 160);
+        } else {
+            this.currentProject = target;
+            this.renderProject(target);
+            this.onNavigate(target);
+        }
     }
 
     close() {
         if (!this.isOpen) return;
         this.isOpen = false;
+        this.stopPreviewSweep();
+
         this.overlay.classList.remove('open');
         this.panel.classList.remove('open');
         this.overlay.setAttribute('aria-hidden', 'true');
         this.panel.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
 
-        if (this.lastFocusedElement) {
+        if (this.lastFocusedElement && typeof this.lastFocusedElement.focus === 'function') {
             this.lastFocusedElement.focus();
         }
-
         this.onClose();
     }
 
     destroy() {
+        this.stopPreviewSweep();
         window.removeEventListener('keydown', this.handleKeyDown);
-        if (this.overlay) this.overlay.remove();
-        if (this.panel) this.panel.remove();
+        if (this.overlay?.parentNode) this.overlay.parentNode.removeChild(this.overlay);
+        if (this.panel?.parentNode) this.panel.parentNode.removeChild(this.panel);
     }
 }
