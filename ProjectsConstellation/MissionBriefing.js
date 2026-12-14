@@ -538,38 +538,38 @@ export class MissionBriefing {
         if (project.id === 'shopsmart-ai') {
             container.innerHTML = `
                 <div class="sb-header">
-                    <span class="sb-title"><i class="fa-solid fa-microphone-lines"></i> AI Dukandaar Voice-to-Bill POS</span>
-                    <span class="sb-badge">GEMINI + WEB SPEECH</span>
+                    <span class="sb-title"><i class="fa-solid fa-wand-magic-sparkles"></i> ShopSmart AI — Natural-Language Basket Finder</span>
+                    <span class="sb-badge">ASK AI • COMPARE</span>
                 </div>
-                <p class="sb-hint">Tap a voice utterance to parse structured GST invoice items in real time:</p>
+                <p class="sb-hint">Try a budget or product prompt (just like the live Ask AI bar) to curate a smart basket:</p>
                 <div class="sb-chip-actions">
-                    <button type="button" class="sb-voice-chip" data-voice="2 Basmati Rice 5kg, 1 Mustard Oil 1L">"Add 2 Basmati Rice &amp; 1 Mustard Oil"</button>
-                    <button type="button" class="sb-voice-chip" data-voice="3 Sugar Packs, 2 Green Tea Box">"Add 3 Sugar Packs &amp; 2 Green Tea"</button>
+                    <button type="button" class="sb-voice-chip" data-voice="weekly500">"Weekly groceries under ₹500"</button>
+                    <button type="button" class="sb-voice-chip" data-voice="essentials">"Best shampoo &amp; breakfast combo"</button>
                 </div>
                 <div class="sb-rows" id="sb-pos-bill">
-                    <div class="sb-row"><span>Waiting for voice command...</span><span class="sb-tag-ok">₹0.00</span></div>
+                    <div class="sb-row"><span>Select an Ask AI query above to generate results...</span><span class="sb-tag-ok">Ready</span></div>
                 </div>
             `;
             const itemsMap = {
-                '2 Basmati Rice 5kg, 1 Mustard Oil 1L': [
-                    { name: 'Basmati Rice (5kg) × 2', price: 960 },
-                    { name: 'Mustard Oil (1L) × 1', price: 185 }
+                weekly500: [
+                    { name: 'Fresh Farm Tomatoes + Onions (2kg)', price: 118 },
+                    { name: 'Whole Wheat Atta (5kg) + Toor Dal', price: 295 },
+                    { name: 'Organic Brown Eggs (6 pcs)', price: 72 }
                 ],
-                '3 Sugar Packs, 2 Green Tea Box': [
-                    { name: 'Refined Sugar (1kg) × 3', price: 144 },
-                    { name: 'Green Tea Box × 2', price: 320 }
+                essentials: [
+                    { name: 'Herbal Anti-Hairfall Shampoo (340ml)', price: 249 },
+                    { name: 'Rolled Oats + Almond Milk Pack', price: 310 }
                 ]
             };
             container.querySelectorAll('.sb-voice-chip').forEach(chip => {
                 chip.addEventListener('click', () => {
                     const list = itemsMap[chip.dataset.voice] || [];
                     const total = list.reduce((s, x) => s + x.price, 0);
-                    const gst = Math.round(total * 0.05);
                     const billEl = container.querySelector('#sb-pos-bill');
                     if (billEl) {
                         billEl.innerHTML = list.map(i =>
                             `<div class="sb-row"><span>✓ ${i.name}</span><span>₹${i.price}.00</span></div>`
-                        ).join('') + `<div class="sb-row sb-row-total"><strong>Total (incl. 5% GST ₹${gst})</strong><strong class="sb-tag-ok">₹${total + gst}.00</strong></div>`;
+                        ).join('') + `<div class="sb-row sb-row-total"><strong>AI Curated Basket (${list.length} items)</strong><strong class="sb-tag-ok">₹${total}.00</strong></div>`;
                     }
                 });
             });
