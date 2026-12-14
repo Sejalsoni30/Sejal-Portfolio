@@ -430,21 +430,27 @@
 .work-image-wrap {
     position: relative;
     width: 100%;
-    height: 220px;
+    aspect-ratio: 2.1 / 1;
+    padding: 8px;
     overflow: hidden;
-    background: #000;
+    background: #090a10;
+}
+
+body.light-mode .work-image-wrap {
+    background: #f4f4f6;
 }
 
 .work-image-wrap img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: top center;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 8px;
     transition: transform 0.5s ease;
 }
 
 .work-card-modern:hover .work-image-wrap img {
-    transform: scale(1.05);
+    transform: scale(1.02);
 }
 
 .work-badge-overlay {

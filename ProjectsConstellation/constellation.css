@@ -772,14 +772,16 @@
 .media-viewport {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 2.1 / 1;
     overflow: hidden;
+    background: #07080d;
 }
 
 .briefing-image {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
     display: block;
     transition: transform 0.6s var(--ease-out-expo);
 }
@@ -1583,22 +1585,25 @@ body.light-mode .matrix-text {
 .pm-card-media {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 2.1 / 1;
+    padding: 8px;
     overflow: hidden;
-    background: #0a0a0f;
+    background: #0a0b10;
     border-bottom: 1px solid var(--border-subtle);
 }
 
 .pm-card-media img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 8px;
     display: block;
     transition: transform 0.55s var(--ease-out-expo), filter 0.3s ease;
 }
 
 .pm-gallery-card:hover .pm-card-media img {
-    transform: scale(1.045);
+    transform: scale(1.02);
 }
 
 .pm-gallery-wrap.previews-paused .pm-gallery-card:hover .pm-card-media img {
@@ -2134,14 +2139,15 @@ body.light-mode .matrix-text {
 .sb-shader-stage {
     border-radius: 10px;
     overflow: hidden;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 2.1 / 1;
     background: #050508;
 }
 
 .sb-shader-stage img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
     display: block;
 }
 
@@ -2499,6 +2505,10 @@ body.light-mode .pm-sort-menu {
 body.light-mode .pm-gallery-card {
     background: #ffffff;
     border-color: #e5e5e5;
+}
+
+body.light-mode .pm-card-media {
+    background: #f4f4f6;
 }
 
 body.light-mode .pm-gallery-card:hover {
@@ -2955,14 +2965,15 @@ body.light-mode .pm-view-live-link {
 .reel-frame-img-wrap {
     border-radius: 10px;
     overflow: hidden;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 2.1 / 1;
     background: #0d0e14;
 }
 
 .reel-frame-img-wrap img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
     display: block;
 }
 
@@ -3269,10 +3280,10 @@ body.light-mode .pm-view-live-link {
     border-radius: 10px;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.2);
-    background: #111218;
+    background: #0c0d14;
     padding: 0;
     cursor: pointer;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 2.1 / 1;
     transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
@@ -3284,7 +3295,8 @@ body.light-mode .pm-view-live-link {
 .reel-wall-tile img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
     display: block;
 }
 
