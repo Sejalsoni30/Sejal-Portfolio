@@ -62,9 +62,10 @@ This portfolio is built **from scratch** using HTML5, Vanilla CSS, and JavaScrip
 | 6 | ☕ **United Coffee** | Interactive 3D specialty coffee flagship featuring a 6-stage scroll-scrubbed craft journey from bean roast to rosetta latte art | React 19 · Three.js / R3F · GSAP · Lenis | [View Live →](https://sejalsoni30.github.io/United_Coffee/) |
 | 7 | 🎉 **CelebrateAI** | AI event orchestrator automating deterministic budgets, hourly itineraries, RSVPs & seating charts in under 60s | React 19 · TypeScript · Gemini 2.0 · Vite | [View Live →](https://sejalsoni30.github.io/EventPlanner/) |
 | 8 | 🏥 **Practo Tracker** | Clinic appointment & follow-up analyzer with missed-visit detection, smart priority scoring & ticket workflows | React.js · Node.js · Supabase · PostgreSQL | [View Live →](https://practo-tracker.vercel.app/) |
-| 9 | 🎓 **Virtual Educator** | AI-driven virtual teaching platform generating lessons, quizzes & adaptive learning paths | React.js · Gemini API · AI/LLM · Vercel | [View Live →](https://ai-teacher-five-zeta.vercel.app/) |
-| 10 | 🎬 **VideoAI Cloud Editor** | Web-based video editor with Google Drive API, real-time filters & dynamic timeline | React.js · Node.js · Google Drive API | — |
-| 11 | 🎮 **Quiz-War** | Interactive quiz app with countdown timers, live score tracking, and responsive layout | HTML5 · CSS · JavaScript | — |
+| 9 | 🛰️ **ShiftGuard-6G (NetSentry)** | Reproducible AI network reliability benchmark under compound 6G shifts with Conformal UQ, IsolationForest & 3D observatory | Python · FastAPI · TypeScript · Three.js | [View Live →](https://net-sentry-6-g.vercel.app/) |
+| 10 | 🎓 **Virtual Educator** | AI-driven virtual teaching platform generating lessons, quizzes & adaptive learning paths | React.js · Gemini API · AI/LLM · Vercel | [View Live →](https://ai-teacher-five-zeta.vercel.app/) |
+| 11 | 🎬 **VideoAI Cloud Editor** | Web-based video editor with Google Drive API, real-time filters & dynamic timeline | React.js · Node.js · Google Drive API | — |
+| 12 | 🎮 **Quiz-War** | Interactive quiz app with countdown timers, live score tracking, and responsive layout | HTML5 · CSS · JavaScript | — |
 
 > 📂 Source code for all projects: [github.com/Sejalsoni30](https://github.com/Sejalsoni30)
 

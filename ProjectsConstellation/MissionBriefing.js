@@ -881,6 +881,42 @@ export class MissionBriefing {
             return;
         }
 
+        if (project.id === 'shiftguard-6g') {
+            container.innerHTML = `
+                <div class="sb-header">
+                    <span class="sb-title"><i class="fa-solid fa-shield-halved"></i> ShiftGuard-6G — Compound Shift Benchmark</span>
+                    <span class="sb-badge">CONFORMAL UQ • 6G</span>
+                </div>
+                <p class="sb-hint">Compare how each ML paradigm responds under compound 6G surge, handover &amp; interference shifts:</p>
+                <div class="sb-pipeline">
+                    <button type="button" class="sb-pipe-step" data-uq="baseline">HistGradient</button>
+                    <button type="button" class="sb-pipe-step" data-uq="conformal">Conformal UQ</button>
+                    <button type="button" class="sb-pipe-step active" data-uq="shiftguard">ShiftGuard Defer</button>
+                </div>
+                <div class="sb-rows" id="sb-uq-out">
+                    <div class="sb-row"><span>Uncertainty Detection</span><span class="sb-tag-ok" id="sb-uq-det">Interval W(x) + IsolationForest U(x) Triggered</span></div>
+                    <div class="sb-row"><span>Safety Decision</span><span class="sb-tag-ok" id="sb-uq-dec">Selective Deferral Engaged • Silent Fail Prevented</span></div>
+                </div>
+            `;
+            const models = {
+                baseline: ['Point Forecast Emitted (Zero Warning)', 'Overconfident Prediction Under Shift (Unsafe)', 'sb-tag-warn'],
+                conformal: ['Normalized Split Conformal Dispersion σ̂(x)', '90% Calibrated Coverage Intervals Active', 'sb-tag-ok'],
+                shiftguard: ['Interval W(x) + IsolationForest U(x) Triggered', 'Selective Deferral Engaged • Silent Fail Prevented', 'sb-tag-ok']
+            };
+            container.querySelectorAll('[data-uq]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    container.querySelectorAll('[data-uq]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const [det, dec, cls] = models[btn.dataset.uq] || models.shiftguard;
+                    const detEl = container.querySelector('#sb-uq-det');
+                    const decEl = container.querySelector('#sb-uq-dec');
+                    if (detEl) { detEl.textContent = det; detEl.className = cls; }
+                    if (decEl) { decEl.textContent = dec; decEl.className = cls; }
+                });
+            });
+            return;
+        }
+
         // Default interactive architecture telemetry walkthrough for any other project
         container.innerHTML = `
             <div class="sb-header">

@@ -432,7 +432,44 @@ export const PROJECTS = [
         },
         size: 'large',
         coords: { x: 0.34, y: 0.64 },
-        connections: ['blinkit-ops', 'celebrate-ai', 'digikhata']
+        connections: ['blinkit-ops', 'celebrate-ai', 'digikhata', 'shiftguard-6g']
+    },
+    {
+        id: 'shiftguard-6g',
+        title: 'ShiftGuard-6G (NetSentry)',
+        tagline: 'Reproducible 6G AI reliability benchmark for network predictions under compound shifts and missing telemetry.',
+        category: 'research',
+        status: 'Live',
+        techStack: ['Python', 'FastAPI', 'Conformal UQ', 'IsolationForest', 'React 19', 'Three.js / R3F'],
+        problem: 'Conventional AI network predictors fail silently when 6G links face compound traffic surges, handovers, and incomplete telemetry.',
+        solution: 'Built ShiftGuard-6G combining Normalized Split Conformal Prediction and IsolationForest unfamiliarity scoring to selectively defer high-risk forecasts—paired with a 3D Three.js/R3F observatory.',
+        impact: 'Guarantees 90% calibrated in-distribution prediction intervals while exposing silent failure modes across compound shift stress tests.',
+        liveUrl: 'https://net-sentry-6-g.vercel.app/',
+        githubUrl: 'https://github.com/Sejalsoni30/NetSentry-6G',
+        image: 'assets/images/projects/shiftguard-6g.jpg',
+        handle: '@shiftguard-6g',
+        dateLabel: '2026',
+        popularity: 94.01,
+        tags: ['Python', 'TypeScript', 'AI / LLM', 'Canvas / WebXR'],
+        headlineTop: 'When networks shift,',
+        headlineAccent: 'AI knows when to defer.',
+        badgeText: '90% CALIBRATED',
+        metrics: [
+            { label: 'UQ GUARANTEE', value: '90% Cov', sub: 'split conformal intervals' },
+            { label: 'SHIFT GUARD', value: 'W(x)+U(x)', sub: 'IsolationForest deferral' },
+            { label: 'OBSERVATORY', value: 'R3F 3D', sub: '10-stage FastAPI trace' }
+        ],
+        benchmark: {
+            fromLabel: 'POINT FORECAST',
+            nowLabel: 'CONFORMAL + DEFER',
+            deltaLabel: 'Zero silent shift failures',
+            fromPct: 20,
+            nowPct: 90,
+            ticks: ['Nominal', 'Surge', 'Handover', 'Interf.', 'Compound']
+        },
+        size: 'large',
+        coords: { x: 0.78, y: 0.78 },
+        connections: ['aetheris', 'railpulse-ai', 'practo-tracker']
     }
 ];
 
