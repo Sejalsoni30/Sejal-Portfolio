@@ -136,7 +136,7 @@ export const PROJECTS = [
         },
         size: 'flagship',
         coords: { x: 0.68, y: 0.44 },
-        connections: ['blinkit-ops', 'visionai', 'campus-os', 'quizwar']
+        connections: ['blinkit-ops', 'visionai', 'celebrate-ai', 'quizwar']
     },
     {
         id: 'visionai',
@@ -210,7 +210,7 @@ export const PROJECTS = [
         },
         size: 'medium',
         coords: { x: 0.84, y: 0.68 },
-        connections: ['shopsmart-ai', 'campus-os']
+        connections: ['shopsmart-ai', 'celebrate-ai']
     },
     {
         id: 'aetheris',
@@ -358,42 +358,42 @@ export const PROJECTS = [
         },
         size: 'large',
         coords: { x: 0.18, y: 0.74 },
-        connections: ['blinkit-ops', 'campus-os', 'aetheris']
+        connections: ['blinkit-ops', 'celebrate-ai', 'aetheris']
     },
     {
-        id: 'campus-os',
-        title: 'CampusOS Portal',
-        tagline: 'Unified university operating platform with microservices architecture.',
-        category: 'fullstack',
+        id: 'celebrate-ai',
+        title: 'CelebrateAI',
+        tagline: 'AI event orchestrator automating budgets, hourly itineraries, guest RSVPs & seating charts in under 60s.',
+        category: 'ai',
         status: 'Live',
-        techStack: ['React.js', 'Node.js', 'Express', 'PostgreSQL', 'Prisma', 'Redis', 'Docker'],
-        problem: 'Academic campuses struggle with fragmented legacy software: separate unlinked databases for attendance, grade dissemination, and classroom scheduling.',
-        solution: 'Architected a modular microservices platform featuring RBAC security, automated timetable conflict resolution, and pub/sub real-time notice feeds.',
-        impact: 'Streamlined university operations for 4,000+ simulated active student and faculty accounts with sub-300ms batch attendance processing.',
-        liveUrl: null,
-        githubUrl: 'https://github.com/Sejalsoni30/CampusOS-System',
-        image: 'assets/images/projects/AIteacher.png',
-        handle: '@campus-os',
-        dateLabel: '2025',
-        popularity: 85,
-        tags: ['React', 'Node.js'],
-        headlineTop: 'Unified campus,',
-        headlineAccent: 'one microservice mesh.',
-        badgeText: '4,000+ USERS',
+        techStack: ['React 19', 'TypeScript', 'Gemini 2.0 Flash', 'Framer Motion', 'Tailwind v4', 'Vite 8'],
+        problem: 'Event organizers juggle fragmented spreadsheets, chaotic vendor threads, and guesswork budgets right up to the day of an event.',
+        solution: 'Built CelebrateAI — combining deterministic financial modeling, Gemini 2.0 Flash itinerary synthesis, RSVP & seating chart management, and a bespoke invitation card export studio.',
+        impact: 'Ships with 81/81 passing Vitest suites (100%) and a 98/100 WCAG 2.1 AA accessibility score, generating complete event command centers in under 60 seconds.',
+        liveUrl: 'https://sejalsoni30.github.io/EventPlanner/',
+        githubUrl: 'https://github.com/Sejalsoni30/EventPlanner',
+        image: 'assets/images/projects/celebrate-ai.jpg',
+        handle: '@celebrate-ai',
+        dateLabel: '2026',
+        popularity: 94.05,
+        tags: ['React', 'TypeScript', 'AI / LLM'],
+        headlineTop: 'Plan events,',
+        headlineAccent: 'like a legend.',
+        badgeText: '81/81 TESTS',
         metrics: [
-            { label: 'ACTIVE SCALE', value: '4,000+', sub: 'students & faculty' },
-            { label: 'BATCH SYNC', value: '<300ms', sub: 'attendance engine' },
-            { label: 'STACK', value: 'Prisma', sub: 'Postgres + Redis' }
+            { label: 'ORCHESTRATION', value: '<60s', sub: 'budget + hourly plan' },
+            { label: 'TEST SUITE', value: '81/81', sub: '100% Vitest passing' },
+            { label: 'ACCESSIBILITY', value: '98/100', sub: 'WCAG 2.1 AA score' }
         ],
         benchmark: {
-            fromLabel: 'LEGACY 2.4s',
-            nowLabel: 'NOW 280ms',
-            deltaLabel: '88% faster queries',
-            fromPct: 20,
-            nowPct: 82,
-            ticks: ['2.4s', '1.6s', '900ms', '500ms', '280ms']
+            fromLabel: 'SPREADSHEETS 4h',
+            nowLabel: 'CELEBRATEAI <60s',
+            deltaLabel: '98/100 accessibility',
+            fromPct: 18,
+            nowPct: 90,
+            ticks: ['4h', '2h', '45m', '10m', '<60s']
         },
-        size: 'medium',
+        size: 'large',
         coords: { x: 0.48, y: 0.78 },
         connections: ['blinkit-ops', 'shopsmart-ai', 'quizwar', 'united-coffee']
     }

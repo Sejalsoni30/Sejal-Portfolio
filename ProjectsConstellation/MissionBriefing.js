@@ -809,6 +809,42 @@ export class MissionBriefing {
             return;
         }
 
+        if (project.id === 'celebrate-ai') {
+            container.innerHTML = `
+                <div class="sb-header">
+                    <span class="sb-title"><i class="fa-solid fa-wand-sparkles"></i> CelebrateAI — 60s Event Orchestrator</span>
+                    <span class="sb-badge">81/81 TESTS • 98 A11Y</span>
+                </div>
+                <p class="sb-hint">Choose an event preset to synthesize deterministic budgets, hourly runsheet &amp; RSVPs:</p>
+                <div class="sb-pipeline">
+                    <button type="button" class="sb-pipe-step active" data-ev="conf">Tech Conference</button>
+                    <button type="button" class="sb-pipe-step" data-ev="launch">Product Launch</button>
+                    <button type="button" class="sb-pipe-step" data-ev="gala">Wedding Gala</button>
+                </div>
+                <div class="sb-rows" id="sb-ev-out">
+                    <div class="sb-row"><span>Budget Allocation</span><span class="sb-tag-ok" id="sb-ev-budget">Venue 42% · AV/Stage 28% · Catering 30%</span></div>
+                    <div class="sb-row"><span>Command Center Status</span><span class="sb-tag-ok" id="sb-ev-rsvp">180 RSVPs Tracked • 14h Hourly Runsheet Ready</span></div>
+                </div>
+            `;
+            const presets = {
+                conf: ['Venue 42% · AV/Stage 28% · Catering 30%', '180 RSVPs Tracked • 14h Hourly Runsheet Ready'],
+                launch: ['Production 40% · Press Kit 25% · Hospitality 35%', '95 VIP Guests • Live Demo Countdown & Seating Set'],
+                gala: ['Decor 38% · Catering 37% · Entertainment 25%', '240 RSVPs Synced • Invitation Card Studio Exported']
+            };
+            container.querySelectorAll('[data-ev]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    container.querySelectorAll('[data-ev]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const [bgt, rsvp] = presets[btn.dataset.ev] || presets.conf;
+                    const bEl = container.querySelector('#sb-ev-budget');
+                    const rEl = container.querySelector('#sb-ev-rsvp');
+                    if (bEl) bEl.textContent = bgt;
+                    if (rEl) rEl.textContent = rsvp;
+                });
+            });
+            return;
+        }
+
         // Default interactive architecture telemetry walkthrough for any other project
         container.innerHTML = `
             <div class="sb-header">
