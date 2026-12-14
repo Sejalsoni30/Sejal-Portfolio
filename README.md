@@ -56,7 +56,7 @@ This portfolio is built **from scratch** using HTML5, Vanilla CSS, and JavaScrip
 |---|---------|-------------|-------|------|
 | 1 | 🛒 **ShopSmart AI** | AI-powered shopping assistant with personalized recommendations & natural language search | React.js · AI/LLM · Node.js · Vercel | [View Live →](https://shop-smart-ai-murex.vercel.app/) |
 | 2 | 🎓 **Virtual Educator** | AI-driven virtual teaching platform generating lessons, quizzes & adaptive learning paths | React.js · Gemini API · AI/LLM · Vercel | [View Live →](https://ai-teacher-five-zeta.vercel.app/) |
-| 3 | ☁️ **Smart AI Backup & Storage** | Full-stack backup platform with JWT auth, deduplication reducing storage by ~35% | MongoDB · Express.js · Node.js · JWT | — |
+| 3 | ⚡ **Blinkit Dark Store Fulfillment Analyzer** | 10-minute SLA analytics & ML breach-risk platform tracking Assign, Pick, Pack, Handover & Ride with What-If capacity simulation | React.js · Node.js · Socket.IO · ML | [View Live →](https://blinkit-eosin-eight.vercel.app/) |
 | 4 | 🎬 **VideoAI Cloud Editor** | Web-based video editor with Google Drive API, real-time filters & dynamic timeline | React.js · Node.js · Google Drive API | — |
 | 5 | 🎮 **Quiz-War** | Interactive quiz app with countdown timers, live score tracking, and responsive layout | HTML5 · CSS · JavaScript | — |
 

@@ -505,8 +505,8 @@ export class ConstellationSection {
                 <div class="reel-scene reel-scene-intro">
                     <div class="reel-diag-ticker reel-ticker-top">
                         <div class="reel-ticker-track">
-                            <span>SKYGUARD AI • -35% STORAGE BLOAT &nbsp;•&nbsp; SHOPSMART AI • 80% FASTER POS &nbsp;•&nbsp; VISIONAI • +50% EXPORTS &nbsp;•&nbsp; QUIZWAR • &lt;50MS SYNC &nbsp;•&nbsp;</span>
-                            <span>SKYGUARD AI • -35% STORAGE BLOAT &nbsp;•&nbsp; SHOPSMART AI • 80% FASTER POS &nbsp;•&nbsp; VISIONAI • +50% EXPORTS &nbsp;•&nbsp; QUIZWAR • &lt;50MS SYNC &nbsp;•&nbsp;</span>
+                            <span>BLINKIT OPS • 10-MIN SLA ANALYZER &nbsp;•&nbsp; SHOPSMART AI • 80% FASTER POS &nbsp;•&nbsp; VISIONAI • +50% EXPORTS &nbsp;•&nbsp; QUIZWAR • &lt;50MS SYNC &nbsp;•&nbsp;</span>
+                            <span>BLINKIT OPS • 10-MIN SLA ANALYZER &nbsp;•&nbsp; SHOPSMART AI • 80% FASTER POS &nbsp;•&nbsp; VISIONAI • +50% EXPORTS &nbsp;•&nbsp; QUIZWAR • &lt;50MS SYNC &nbsp;•&nbsp;</span>
                         </div>
                     </div>
                     <div class="reel-intro-center">

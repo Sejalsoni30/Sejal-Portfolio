@@ -65,37 +65,37 @@ export const CATEGORY_CONFIG = {
 
 export const PROJECTS = [
     {
-        id: 'skyguard-ai',
-        title: 'SkyGuard AI',
-        tagline: 'Autonomous cloud storage deduplication & intelligent threat telemetry.',
+        id: 'blinkit-ops',
+        title: 'Blinkit Dark Store Analyzer',
+        tagline: '10-minute SLA analytics & ML breach-risk platform tracking Assign, Pick, Pack, Handover & Ride.',
         category: 'ai',
         status: 'Live',
-        techStack: ['React.js', 'Node.js', 'Python', 'FastAPI', 'MongoDB Atlas', 'JWT'],
-        problem: 'Modern cloud repositories suffer from massive data redundancy and unindexed file bloat, accelerating storage costs and introducing latent retrieval bottlenecks.',
-        solution: 'Engineered an AI-driven storage deduplication engine with content-addressable block chunking, anomaly detection, and real-time MongoDB Atlas telemetry streaming.',
-        impact: 'Eliminated ~35% of redundant cloud file storage across 10GB+ test repositories while slashing file verification and lookup latency by 42%.',
-        liveUrl: 'https://frontend-wheat-six-38.vercel.app/',
-        githubUrl: 'https://github.com/Sejalsoni30/SkyGuard-AI',
-        image: 'AIbackup.png',
-        handle: '@skyguard-ai',
+        techStack: ['React.js', 'Node.js', 'Socket.IO', 'Python ML', 'MongoDB', 'Role-Based Auth'],
+        problem: 'Quick-commerce dark stores operate on razor-thin 10-minute delivery SLAs where hidden bottlenecks across Assign, Pick, Pack, Handover, or Ride stages cause cascading order breaches.',
+        solution: 'Engineered a full-stack 10-minute SLA analyzer across 10,000+ seeded orders—instrumenting every fulfillment milestone in real time with ML risk scoring, Socket.IO live alerts, What-If capacity simulation, and role-based store views.',
+        impact: 'Pinpoints stage-level fulfillment delays before SLA breach occurs, enabling store operators to simulate picker/rider capacity changes and protect 10-minute delivery promises.',
+        liveUrl: 'https://blinkit-eosin-eight.vercel.app/',
+        githubUrl: 'https://github.com/Sejalsoni30',
+        image: 'blinkit-ops.jpg',
+        handle: '@blinkit-ops',
         dateLabel: '2026',
-        popularity: 98,
+        popularity: 99,
         tags: ['React', 'Node.js', 'Python', 'MongoDB', 'AI / LLM'],
-        headlineTop: 'Cloud storage,',
-        headlineAccent: 'deduplicated.',
-        badgeText: 'SAVED 35%',
+        headlineTop: 'Every SLA second,',
+        headlineAccent: 'instrumented live.',
+        badgeText: '10-MIN SLA',
         metrics: [
-            { label: 'STORAGE SAVED', value: '35%', sub: 'across 10GB+ repos' },
-            { label: 'LOOKUP LATENCY', value: '-42%', sub: 'block verification' },
-            { label: 'HASH ENGINE', value: 'SHA-256', sub: 'content-addressable' }
+            { label: 'ORDERS SEEDED', value: '10,000+', sub: '5-stage milestone trace' },
+            { label: 'ML PREDICTOR', value: 'Breach Risk', sub: 'Assign → Ride scoring' },
+            { label: 'LIVE ENGINE', value: 'Socket.IO', sub: 'What-If capacity sim' }
         ],
         benchmark: {
-            fromLabel: 'BEFORE 10.0 GB',
-            nowLabel: 'NOW 6.5 GB',
-            deltaLabel: '-35% redundant bloat',
+            fromLabel: 'UNTRACKED 12.8m',
+            nowLabel: 'OPTIMIZED 8.4m',
+            deltaLabel: '34% faster SLA resolution',
             fromPct: 22,
-            nowPct: 76,
-            ticks: ['12 GB', '10 GB', '8 GB', '6.5 GB', '5 GB']
+            nowPct: 80,
+            ticks: ['14m', '12m', '10m SLA', '8.4m', '6m']
         },
         size: 'flagship',
         coords: { x: 0.28, y: 0.48 },
@@ -136,7 +136,7 @@ export const PROJECTS = [
         },
         size: 'flagship',
         coords: { x: 0.68, y: 0.44 },
-        connections: ['skyguard-ai', 'visionai', 'campus-os', 'quizwar']
+        connections: ['blinkit-ops', 'visionai', 'campus-os', 'quizwar']
     },
     {
         id: 'visionai',
@@ -173,7 +173,7 @@ export const PROJECTS = [
         },
         size: 'large',
         coords: { x: 0.48, y: 0.24 },
-        connections: ['skyguard-ai', 'shopsmart-ai', 'aetheris', 'testtruth']
+        connections: ['blinkit-ops', 'shopsmart-ai', 'aetheris', 'testtruth']
     },
     {
         id: 'quizwar',
@@ -261,7 +261,7 @@ export const PROJECTS = [
         impact: 'Documented 28% water reduction across simulated multi-crop cycles while sustaining 94.6% optimal crop yield health.',
         liveUrl: 'https://agro-sense-ai-beta.vercel.app/',
         githubUrl: 'https://github.com/Sejalsoni30/AgroSense-AI-Research',
-        image: 'AIbackup.png',
+        image: 'portfoliofront.png',
         handle: '@agrosense-ml',
         dateLabel: '2025',
         popularity: 88,
@@ -284,7 +284,7 @@ export const PROJECTS = [
         },
         size: 'large',
         coords: { x: 0.18, y: 0.74 },
-        connections: ['skyguard-ai', 'campus-os']
+        connections: ['blinkit-ops', 'campus-os']
     },
     {
         id: 'campus-os',
@@ -321,7 +321,7 @@ export const PROJECTS = [
         },
         size: 'medium',
         coords: { x: 0.48, y: 0.78 },
-        connections: ['skyguard-ai', 'shopsmart-ai', 'quizwar', 'agrosense-ai']
+        connections: ['blinkit-ops', 'shopsmart-ai', 'quizwar', 'agrosense-ai']
     },
     {
         id: 'testtruth',
@@ -358,7 +358,7 @@ export const PROJECTS = [
         },
         size: 'medium',
         coords: { x: 0.14, y: 0.22 },
-        connections: ['skyguard-ai', 'visionai']
+        connections: ['blinkit-ops', 'visionai']
     }
 ];
 

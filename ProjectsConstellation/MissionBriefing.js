@@ -400,7 +400,7 @@ export class MissionBriefing {
         this.panel.querySelector('#briefing-tagline').textContent = project.tagline;
 
         const imgEl = this.panel.querySelector('#briefing-img');
-        imgEl.src = project.image || 'AIbackup.png';
+        imgEl.src = project.image || 'blinkit-ops.jpg';
         imgEl.alt = `${project.title} screenshot`;
 
         const catTagEl = this.panel.querySelector('#briefing-category-tag');
@@ -459,49 +459,78 @@ export class MissionBriefing {
         const container = this.panel.querySelector('#pm-sandbox-viewport');
         if (!container) return;
 
-        if (project.id === 'skyguard-ai') {
+        if (project.id === 'blinkit-ops') {
             container.innerHTML = `
                 <div class="sb-header">
-                    <span class="sb-title"><i class="fa-solid fa-shield-halved"></i> SkyGuard Block Deduplication Engine</span>
-                    <span class="sb-badge">SHA-256 CHUNKING</span>
+                    <span class="sb-title"><i class="fa-solid fa-stopwatch"></i> Blinkit 10-Min SLA &amp; What-If Simulator</span>
+                    <span class="sb-badge">ML BREACH RISK • SOCKET.IO</span>
                 </div>
                 <div class="sb-meter-row">
                     <div class="sb-meter-labels">
-                        <span>Repository Storage Usage</span>
-                        <strong id="sb-dedup-val">7.8 GB / 10.0 GB</strong>
+                        <span>Predicted Order Fulfillment (10m SLA)</span>
+                        <strong id="sb-sla-val">10m 42s • HIGH RISK (78%)</strong>
                     </div>
                     <div class="sb-progress-track">
-                        <div class="sb-progress-fill" id="sb-dedup-bar" style="width: 78%;"></div>
+                        <div class="sb-progress-fill" id="sb-sla-bar" style="width: 84%; background: #f43f5e;"></div>
                     </div>
                 </div>
-                <div class="sb-rows" id="sb-dedup-rows">
-                    <div class="sb-row"><span>production_db_snapshot.tar</span><span class="sb-tag-ok">2.1 GB • Unique</span></div>
-                    <div class="sb-row"><span>production_db_copy.tar</span><span class="sb-tag-warn" id="sb-dup-tag">2.1 GB • Duplicate Block</span></div>
-                    <div class="sb-row"><span>training_assets_v4.zip</span><span class="sb-tag-ok">3.6 GB • Unique</span></div>
+                <div class="sb-rows" id="sb-sla-rows">
+                    <div class="sb-row"><span>01. Assign → 02. Pick → 03. Pack</span><span class="sb-tag-warn" id="sb-pick-tag">320s (Pick Bottleneck)</span></div>
+                    <div class="sb-row"><span>04. Handover → 05. Ride</span><span class="sb-tag-warn" id="sb-ride-tag">322s (Rider Queue)</span></div>
                 </div>
-                <button type="button" class="btn btn-primary sb-action-btn" id="sb-run-dedup">
-                    <i class="fa-solid fa-bolt"></i> Run Deduplication Pass
+                <div class="sb-sliders" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+                    <label><span>Extra Store Pickers (+<strong id="sb-pickers-n">0</strong>)</span>
+                        <input type="range" min="0" max="4" value="0" id="sb-pickers-range">
+                    </label>
+                    <label><span>Extra Dispatch Riders (+<strong id="sb-riders-n">0</strong>)</span>
+                        <input type="range" min="0" max="4" value="0" id="sb-riders-range">
+                    </label>
+                </div>
+                <button type="button" class="btn btn-primary sb-action-btn" id="sb-run-sla">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Apply Recommended Shift (+2 Pickers, +2 Riders)
                 </button>
             `;
-            const btn = container.querySelector('#sb-run-dedup');
-            btn?.addEventListener('click', () => {
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Hashing chunks...';
-                setTimeout(() => {
-                    const bar = container.querySelector('#sb-dedup-bar');
-                    const val = container.querySelector('#sb-dedup-val');
-                    const dup = container.querySelector('#sb-dup-tag');
-                    if (bar) {
-                        bar.style.width = '57%';
-                        bar.style.background = '#10b981';
-                    }
-                    if (val) val.textContent = '5.7 GB / 10.0 GB (35% Saved)';
-                    if (dup) {
-                        dup.textContent = '0.0 GB • Deduplicated Ref';
-                        dup.className = 'sb-tag-ok';
-                    }
-                    btn.innerHTML = '<i class="fa-solid fa-check"></i> 2.1 GB Reclaimed';
-                }, 800);
+            const pickRange = container.querySelector('#sb-pickers-range');
+            const rideRange = container.querySelector('#sb-riders-range');
+            const updateSla = () => {
+                const p = Number(pickRange?.value || 0);
+                const r = Number(rideRange?.value || 0);
+                container.querySelector('#sb-pickers-n').textContent = String(p);
+                container.querySelector('#sb-riders-n').textContent = String(r);
+
+                const pickSec = Math.max(150, 320 - p * 38);
+                const rideSec = Math.max(185, 322 - r * 30);
+                const total = pickSec + rideSec;
+                const mins = Math.floor(total / 60);
+                const secs = String(total % 60).padStart(2, '0');
+                const risk = Math.max(8, Math.min(92, Math.round((total - 440) / 2.6)));
+                const onTime = total <= 570;
+
+                const valEl = container.querySelector('#sb-sla-val');
+                const barEl = container.querySelector('#sb-sla-bar');
+                const pickTag = container.querySelector('#sb-pick-tag');
+                const rideTag = container.querySelector('#sb-ride-tag');
+
+                if (valEl) valEl.textContent = `${mins}m ${secs}s • ${onTime ? 'ON-TIME SLA' : 'BREACH RISK'} (${risk}%)`;
+                if (barEl) {
+                    barEl.style.width = `${Math.min(100, Math.round((total / 720) * 100))}%`;
+                    barEl.style.background = onTime ? '#10b981' : '#f43f5e';
+                }
+                if (pickTag) {
+                    pickTag.textContent = `${pickSec}s (${p >= 2 ? 'Healthy' : 'Pick Bottleneck'})`;
+                    pickTag.className = p >= 2 ? 'sb-tag-ok' : 'sb-tag-warn';
+                }
+                if (rideTag) {
+                    rideTag.textContent = `${rideSec}s (${r >= 2 ? 'Clear' : 'Rider Queue'})`;
+                    rideTag.className = r >= 2 ? 'sb-tag-ok' : 'sb-tag-warn';
+                }
+            };
+            pickRange?.addEventListener('input', updateSla);
+            rideRange?.addEventListener('input', updateSla);
+            container.querySelector('#sb-run-sla')?.addEventListener('click', () => {
+                if (pickRange) pickRange.value = '2';
+                if (rideRange) rideRange.value = '2';
+                updateSla();
             });
             return;
         }

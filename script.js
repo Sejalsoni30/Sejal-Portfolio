@@ -346,7 +346,7 @@ function initStoryConsole() {
 
     const files = {
         manifest: {
-            raw: `export const engineer: DeveloperProfile = {\n  name: "Sejal Soni",\n  degree: "B.Tech CSE", // 8.90 CGPA\n  role: "Full-Stack Architect & UI Craftsman",\n  coreStack: ["React.js", "Node.js", "TypeScript", "Express", "MongoDB", "REST APIs"],\n  architecturalFocus: [\n    "Low-Latency Distributed Backend",\n    "Cloud Deduplication Architecture",\n    "Fluid 60FPS Micro-Interactions"\n  ],\n  impactScore: "~35% Redundancy Reduction",\n  status: "Open for Select Projects & Roles"\n};`,
+            raw: `export const engineer: DeveloperProfile = {\n  name: "Sejal Soni",\n  degree: "B.Tech CSE", // 8.90 CGPA\n  role: "Full-Stack Architect & UI Craftsman",\n  coreStack: ["React.js", "Node.js", "TypeScript", "Express", "MongoDB", "REST APIs"],\n  architecturalFocus: [\n    "Low-Latency Distributed Backend",\n    "10-Min Dark Store SLA Telemetry",\n    "Fluid 60FPS Micro-Interactions"\n  ],\n  impactScore: "10,000+ Orders ML Risk Predictor",\n  status: "Open for Select Projects & Roles"\n};`,
             html: [
                 `<span class="code-keyword">export const</span> <span class="code-const">engineer</span>: <span class="code-type">DeveloperProfile</span> = {`,
                 `  name: <span class="code-str">"Sejal Soni"</span>,`,
@@ -358,27 +358,23 @@ function initStoryConsole() {
                 `  ],`,
                 `  architecturalFocus: [`,
                 `    <span class="code-str">"Low-Latency Distributed Backend"</span>,`,
-                `    <span class="code-str">"Cloud Deduplication Architecture"</span>,`,
+                `    <span class="code-str">"10-Min Dark Store SLA Telemetry"</span>,`,
                 `    <span class="code-str">"Fluid 60FPS Micro-Interactions"</span>`,
                 `  ],`,
-                `  impactScore: <span class="code-str">"~35% Redundancy Reduction"</span>,`,
+                `  impactScore: <span class="code-str">"10,000+ Orders ML Risk Predictor"</span>,`,
                 `  status: <span class="code-status-str">"Open for Select Projects &amp; Roles"</span>`,
                 `};`
             ]
         },
-        dedup: {
-            raw: `export async function deduplicateBlock(chunk: Buffer, index: BlockIndex) {\n  const sha256 = await hashDigest(chunk);\n  const existing = await index.findByHash(sha256);\n  if (existing) {\n    await index.incrementRef(existing.blockId);\n    return { deduplicated: true, savedBytes: chunk.byteLength };\n  }\n  const blockId = await vaultStorage.put(sha256, chunk);\n  await index.insert({ blockId, sha256, refs: 1 });\n  return { deduplicated: false, savedBytes: 0 };\n}`,
+        sla: {
+            raw: `export function evaluateSlaBreachRisk(stages: SlaStages, pickers: number) {\n  const totalSec = stages.assign + stages.pick + stages.pack + stages.handover + stages.ride;\n  const adjustedSec = totalSec - pickers * 35;\n  const breachRisk = mlPredictor.score({ adjustedSec, slaLimit: 600 });\n  if (breachRisk > 0.65) socketIo.emit("sla:alert", { orderId: stages.id, breachRisk });\n  return { etaSeconds: adjustedSec, breachRisk, withinSla: adjustedSec <= 600 };\n}`,
             html: [
-                `<span class="code-keyword">export async function</span> <span class="code-const">deduplicateBlock</span>(chunk: <span class="code-type">Buffer</span>, index: <span class="code-type">BlockIndex</span>) {`,
-                `  <span class="code-keyword">const</span> sha256 = <span class="code-keyword">await</span> hashDigest(chunk);`,
-                `  <span class="code-keyword">const</span> existing = <span class="code-keyword">await</span> index.findByHash(sha256);`,
-                `  <span class="code-keyword">if</span> (existing) {`,
-                `    <span class="code-keyword">await</span> index.incrementRef(existing.blockId);`,
-                `    <span class="code-keyword">return</span> { deduplicated: <span class="code-const">true</span>, savedBytes: chunk.byteLength };`,
-                `  }`,
-                `  <span class="code-keyword">const</span> blockId = <span class="code-keyword">await</span> vaultStorage.put(sha256, chunk);`,
-                `  <span class="code-keyword">await</span> index.insert({ blockId, sha256, refs: 1 });`,
-                `  <span class="code-keyword">return</span> { deduplicated: <span class="code-const">false</span>, savedBytes: 0 };`,
+                `<span class="code-keyword">export function</span> <span class="code-const">evaluateSlaBreachRisk</span>(stages: <span class="code-type">SlaStages</span>, pickers: <span class="code-type">number</span>) {`,
+                `  <span class="code-keyword">const</span> totalSec = stages.assign + stages.pick + stages.pack + stages.handover + stages.ride;`,
+                `  <span class="code-keyword">const</span> adjustedSec = totalSec - pickers * <span class="code-const">35</span>;`,
+                `  <span class="code-keyword">const</span> breachRisk = mlPredictor.score({ adjustedSec, slaLimit: <span class="code-const">600</span> });`,
+                `  <span class="code-keyword">if</span> (breachRisk &gt; <span class="code-const">0.65</span>) socketIo.emit(<span class="code-str">"sla:alert"</span>, { orderId: stages.id, breachRisk });`,
+                `  <span class="code-keyword">return</span> { etaSeconds: adjustedSec, breachRisk, withinSla: adjustedSec &lt;= <span class="code-const">600</span> };`,
                 `}`
             ]
         },
@@ -521,7 +517,7 @@ function initVoicesSwitcher() {
             avatar: '/new.jpeg'
         },
         {
-            quote: '"Building full-stack products with Sejal means knowing the database and backend will never buckle. Her focus on deduplication, clean architecture, and UI fluidity makes collaborating inspiring."',
+            quote: '"Building full-stack products with Sejal means knowing the database and backend will never buckle. Her focus on real-time SLA telemetry, clean architecture, and UI fluidity makes collaborating inspiring."',
             author: 'Neha Patel — Full-Stack Engineering Partner',
             avatar: '/new.jpeg'
         }
@@ -747,66 +743,65 @@ function initProjectDemos() {
 function loadSimulation(title, container, urlSpan, descSpan) {
     container.innerHTML = '';
 
-    if (title.includes('Backup') || title.includes('Storage')) {
-        urlSpan.textContent = 'https://vaultiq.sejal.dev/dedup-engine';
-        descSpan.textContent = 'Live simulation of Sejal\'s algorithmic duplicate block deduplication system. Demonstrates 35% storage compression.';
+    if (title.includes('Blinkit') || title.includes('SLA')) {
+        urlSpan.textContent = 'https://blinkit-eosin-eight.vercel.app/';
+        descSpan.textContent = 'Live 10-minute SLA What-If capacity simulation tracking Assign, Pick, Pack, Handover & Ride milestones.';
 
         container.innerHTML = `
             <div style="color: #cbd5e1; font-family: var(--font-mono); font-size: 0.85rem;">
-                <div style="background: rgba(255,255,255,0.03); border: 1px dashed var(--accent-ember-border); border-radius: 8px; padding: 25px; text-align: center; cursor: pointer; margin-bottom: 20px;" id="sim-upload-zone">
-                    <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2.2rem; color: var(--accent-ember); margin-bottom: 10px; display: block;"></i>
-                    <p style="font-weight: 600; color: #fff;">Injected Storage Dataset: 10.0 GB Total</p>
-                    <span style="font-size: 0.75rem; color: #71717a;">(Click to trigger deduplication pass)</span>
+                <div style="background: rgba(255,255,255,0.03); border: 1px dashed var(--accent-ember-border); border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 18px;">
+                    <i class="fa-solid fa-stopwatch" style="font-size: 2rem; color: var(--accent-ember); margin-bottom: 8px; display: block;"></i>
+                    <p style="font-weight: 600; color: #fff;">Dark Store Pipeline: 10,000+ Orders Seeded</p>
+                    <span style="font-size: 0.75rem; color: #71717a;">Assign → Pick → Pack → Handover → Ride</span>
                 </div>
                 
                 <div style="margin-bottom: 15px;">
                     <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-                        <span>Allocated System Storage:</span>
-                        <span id="sim-dedup-status" style="color: var(--accent-ember); font-weight: bold;">7.8 GB Used / 10 GB</span>
+                        <span>Predicted Order ETA (10m SLA):</span>
+                        <span id="sim-sla-status" style="color: var(--accent-ember); font-weight: bold;">10m 42s (78% Breach Risk)</span>
                     </div>
                     <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden;">
-                        <div id="sim-storage-bar" style="width: 78%; height: 100%; background: var(--accent-ember); transition: width 0.8s ease;"></div>
+                        <div id="sim-sla-bar" style="width: 84%; height: 100%; background: var(--accent-ember); transition: width 0.8s ease;"></div>
                     </div>
                 </div>
 
-                <div id="sim-files-list" style="background: rgba(0,0,0,0.5); border-radius: 6px; padding: 12px; font-size: 0.78rem; display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px;">
-                    <div style="display: flex; justify-content: space-between;"><span style="color: #38bdf8;">✓ production_db_v1.tar</span> <span>2.1 GB</span></div>
-                    <div style="display: flex; justify-content: space-between;"><span style="color: #f43f5e;">⚡ production_db_v1_redundant.tar</span> <span>2.1 GB</span></div>
-                    <div style="display: flex; justify-content: space-between;"><span style="color: #38bdf8;">✓ dataset_assets.zip</span> <span>3.6 GB</span></div>
+                <div id="sim-sla-stages" style="background: rgba(0,0,0,0.5); border-radius: 6px; padding: 12px; font-size: 0.78rem; display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between;"><span style="color: #38bdf8;">01–03 Assign / Pick / Pack</span> <span style="color: #f43f5e;">320s (Bottleneck)</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span style="color: #38bdf8;">04–05 Handover / Ride</span> <span style="color: #f43f5e;">322s (Queue Delay)</span></div>
                 </div>
 
-                <button class="btn btn-primary btn-sm btn-block" id="sim-trigger-dedup">
-                    <i class="fa-solid fa-bolt"></i> Execute Deduplication Algorithm
+                <button class="btn btn-primary btn-sm btn-block" id="sim-trigger-sla">
+                    <i class="fa-solid fa-bolt"></i> Simulate What-If Shift (+2 Pickers, +2 Riders)
                 </button>
             </div>
         `;
 
-        const trigger = document.getElementById('sim-trigger-dedup');
-        const list = document.getElementById('sim-files-list');
-        const bar = document.getElementById('sim-storage-bar');
-        const status = document.getElementById('sim-dedup-status');
+        const trigger = document.getElementById('sim-trigger-sla');
+        const stages = document.getElementById('sim-sla-stages');
+        const bar = document.getElementById('sim-sla-bar');
+        const status = document.getElementById('sim-sla-status');
 
         let executed = false;
         trigger.addEventListener('click', () => {
             if (executed) return;
             trigger.disabled = true;
-            trigger.innerHTML = 'Hashing checksums & pruning redundancy... <i class="fa-solid fa-circle-notch fa-spin"></i>';
+            trigger.innerHTML = 'Running ML risk prediction... <i class="fa-solid fa-circle-notch fa-spin"></i>';
 
             setTimeout(() => {
-                list.innerHTML = `
-                    <div style="display: flex; justify-content: space-between;"><span style="color: #38bdf8;">✓ production_db_v1.tar</span> <span>2.1 GB</span></div>
-                    <div style="display: flex; justify-content: space-between;"><span style="color: #71717a; text-decoration: line-through;">production_db_v1_redundant.tar</span> <span style="color: #10b981;">[100% Deduplicated]</span></div>
-                    <div style="display: flex; justify-content: space-between;"><span style="color: #38bdf8;">✓ dataset_assets.zip</span> <span>3.6 GB</span></div>
+                stages.innerHTML = `
+                    <div style="display: flex; justify-content: space-between;"><span style="color: #38bdf8;">01–03 Assign / Pick / Pack</span> <span style="color: #10b981;">244s (Healthy)</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span style="color: #38bdf8;">04–05 Handover / Ride</span> <span style="color: #10b981;">262s (On Target)</span></div>
                 `;
-                bar.style.width = '57%';
-                status.textContent = '5.7 GB Used / 10 GB (35% Freed)';
+                bar.style.width = '64%';
+                bar.style.background = '#10b981';
+                status.textContent = '8m 26s (18% Risk • ON-TIME SLA)';
                 status.style.color = '#10b981';
 
                 trigger.disabled = false;
                 trigger.style.background = '#10b981';
-                trigger.innerHTML = '<i class="fa-solid fa-circle-check"></i> 35% Redundancy Cleared';
+                trigger.innerHTML = '<i class="fa-solid fa-circle-check"></i> 10-Min SLA Protected';
                 executed = true;
-            }, 1400);
+            }, 900);
         });
     } else {
         urlSpan.textContent = 'https://sandbox.sejal.dev/preview';
