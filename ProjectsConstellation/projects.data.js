@@ -99,7 +99,7 @@ export const PROJECTS = [
         },
         size: 'flagship',
         coords: { x: 0.28, y: 0.48 },
-        connections: ['shopsmart-ai', 'visionai', 'agrosense-ai', 'testtruth']
+        connections: ['shopsmart-ai', 'visionai', 'agrosense-ai', 'railpulse-ai']
     },
     {
         id: 'shopsmart-ai',
@@ -173,7 +173,7 @@ export const PROJECTS = [
         },
         size: 'large',
         coords: { x: 0.48, y: 0.24 },
-        connections: ['blinkit-ops', 'shopsmart-ai', 'aetheris', 'testtruth']
+        connections: ['blinkit-ops', 'shopsmart-ai', 'aetheris', 'railpulse-ai']
     },
     {
         id: 'quizwar',
@@ -287,6 +287,43 @@ export const PROJECTS = [
         connections: ['blinkit-ops', 'shopsmart-ai', 'aetheris']
     },
     {
+        id: 'railpulse-ai',
+        title: 'RailPulse AI',
+        tagline: 'Real-time Delhi Metro crowd intelligence with 15–45 min congestion forecasting and comfort-scored routing.',
+        category: 'ai',
+        status: 'Live',
+        techStack: ['TypeScript', 'Next.js', 'Gemini AI', 'COCO-SSD Vision', 'Firestore', 'Vertex AI'],
+        problem: 'Metro commuters face overcrowded interchange bottlenecks like Rajiv Chowk without live platform density telemetry or crowd-aware alternative routes.',
+        solution: 'Engineered RailPulse AI across Control Room, CCTV Platform Vision, Forecast Engine, and Public Passenger App—scoring Fastest, Least-Crowded, and Balanced routes across 12 stations on Blue, Yellow, and Red lines.',
+        impact: 'Pairs 15–45 min crowd forecasting with Gemini multi-agent mitigation plans, EN/HI announcements, and live comfort scores (p/m² density) for commuters and operators.',
+        liveUrl: 'https://railpulse-ai-silk.vercel.app/',
+        githubUrl: 'https://github.com/Sejalsoni30/RailPulse_AI',
+        image: 'assets/images/projects/railpulse-ai.jpg',
+        handle: '@railpulse-ai',
+        dateLabel: '2026',
+        popularity: 94.2,
+        tags: ['TypeScript', 'AI / LLM'],
+        headlineTop: 'Metro density,',
+        headlineAccent: 'routed for comfort.',
+        badgeText: '15–45M FORECAST',
+        metrics: [
+            { label: 'FORECAST HORIZON', value: '15–45m', sub: 'station congestion ML' },
+            { label: 'CROWD DETECTION', value: 'COCO-SSD', sub: 'live platform p/m²' },
+            { label: 'SMART ROUTES', value: '3 Modes', sub: 'Fastest · Least · Balanced' }
+        ],
+        benchmark: {
+            fromLabel: 'BLIND INTERCHANGE',
+            nowLabel: 'COMFORT 79/100',
+            deltaLabel: '1.05 p/m² optimal density',
+            fromPct: 24,
+            nowPct: 84,
+            ticks: ['2.4 p/m²', '1.8', '1.4', '1.05', 'Go Now']
+        },
+        size: 'large',
+        coords: { x: 0.14, y: 0.22 },
+        connections: ['blinkit-ops', 'visionai', 'digikhata']
+    },
+    {
         id: 'agrosense-ai',
         title: 'AgroSense AI Research',
         tagline: 'Explainable agricultural intelligence for precision crop irrigation.',
@@ -359,43 +396,6 @@ export const PROJECTS = [
         size: 'medium',
         coords: { x: 0.48, y: 0.78 },
         connections: ['blinkit-ops', 'shopsmart-ai', 'quizwar', 'agrosense-ai']
-    },
-    {
-        id: 'testtruth',
-        title: 'TestTruth AI',
-        tagline: 'Automated CI/CD test flakiness detection & AST race condition solver.',
-        category: 'ai',
-        status: 'In Progress',
-        techStack: ['TypeScript', 'AST Parser', 'Node.js', 'LangChain', 'Jest / Playwright API'],
-        problem: 'Intermittent and non-deterministic test failures cost software engineering teams dozens of wasted engineering hours in continuous integration cycles.',
-        solution: 'Engineered an AI-augmented AST static and dynamic trace analyzer that inspects asynchronous timing races to pinpoint and automatically patch flaky tests.',
-        impact: 'Identified 73% of intermittent test failures before production deployment across test suites containing over 500 integration scenarios.',
-        liveUrl: 'https://test-truth.vercel.app/',
-        githubUrl: 'https://github.com/Sejalsoni30/TestTruth-AI-Reliability',
-        image: 'assets/images/projects/AIteacher.png',
-        handle: '@testtruth-ci',
-        dateLabel: '2026',
-        popularity: 89,
-        tags: ['TypeScript', 'Node.js', 'AI / LLM'],
-        headlineTop: 'Flaky CI tests,',
-        headlineAccent: 'caught & patched.',
-        badgeText: '73% CAUGHT',
-        metrics: [
-            { label: 'RACE DETECTION', value: '73%', sub: 'caught pre-prod' },
-            { label: 'SUITE SCALE', value: '500+', sub: 'integration specs' },
-            { label: 'ANALYZER', value: 'AST + AI', sub: 'static & trace diff' }
-        ],
-        benchmark: {
-            fromLabel: 'MANUAL 4.5h',
-            nowLabel: 'AUTO 18m',
-            deltaLabel: '73% flaky tests isolated',
-            fromPct: 18,
-            nowPct: 78,
-            ticks: ['4.5h', '3h', '1.5h', '45m', '18m']
-        },
-        size: 'medium',
-        coords: { x: 0.14, y: 0.22 },
-        connections: ['blinkit-ops', 'visionai']
     }
 ];
 

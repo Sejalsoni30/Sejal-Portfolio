@@ -58,9 +58,10 @@ This portfolio is built **from scratch** using HTML5, Vanilla CSS, and JavaScrip
 | 2 | ⚡ **Blinkit Dark Store Fulfillment Analyzer** | 10-minute SLA analytics & ML breach-risk platform tracking Assign, Pick, Pack, Handover & Ride with What-If capacity simulation | React.js · Node.js · Socket.IO · ML | [View Live →](https://blinkit-eosin-eight.vercel.app/) |
 | 3 | 🌌 **Aetheris — Spatial Growth & Intent Engine** | 60 FPS WebGL spatial marketing engine with 0.8ms neural raycasting, 3D Shader Sandbox, heatmaps, and swarm telemetry | JavaScript · Three.js · WebGL · GLSL | [View Live →](https://sejalsoni30.github.io/Aetheris/) |
 | 4 | 📒 **DigiKhata** | AI digital khata turning English, Hindi, Hinglish, Marathi & Gujarati WhatsApp orders into an immutable SQLite ledger with Geniffy memory | Python · JavaScript · SQLite · Geniffy | [View Live →](https://digikhata-tan.vercel.app/) |
-| 5 | 🎓 **Virtual Educator** | AI-driven virtual teaching platform generating lessons, quizzes & adaptive learning paths | React.js · Gemini API · AI/LLM · Vercel | [View Live →](https://ai-teacher-five-zeta.vercel.app/) |
-| 6 | 🎬 **VideoAI Cloud Editor** | Web-based video editor with Google Drive API, real-time filters & dynamic timeline | React.js · Node.js · Google Drive API | — |
-| 7 | 🎮 **Quiz-War** | Interactive quiz app with countdown timers, live score tracking, and responsive layout | HTML5 · CSS · JavaScript | — |
+| 5 | 🚇 **RailPulse AI** | Real-time Delhi Metro crowd intelligence with 15–45 min congestion forecasting, CCTV detection & comfort-scored passenger routes | TypeScript · Next.js · Gemini AI · Vision | [View Live →](https://railpulse-ai-silk.vercel.app/) |
+| 6 | 🎓 **Virtual Educator** | AI-driven virtual teaching platform generating lessons, quizzes & adaptive learning paths | React.js · Gemini API · AI/LLM · Vercel | [View Live →](https://ai-teacher-five-zeta.vercel.app/) |
+| 7 | 🎬 **VideoAI Cloud Editor** | Web-based video editor with Google Drive API, real-time filters & dynamic timeline | React.js · Node.js · Google Drive API | — |
+| 8 | 🎮 **Quiz-War** | Interactive quiz app with countdown timers, live score tracking, and responsive layout | HTML5 · CSS · JavaScript | — |
 
 > 📂 Source code for all projects: [github.com/Sejalsoni30](https://github.com/Sejalsoni30)
 

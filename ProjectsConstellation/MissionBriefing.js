@@ -735,6 +735,42 @@ export class MissionBriefing {
             return;
         }
 
+        if (project.id === 'railpulse-ai') {
+            container.innerHTML = `
+                <div class="sb-header">
+                    <span class="sb-title"><i class="fa-solid fa-train-subway"></i> RailPulse AI — Metro Crowd Route Guide</span>
+                    <span class="sb-badge">COMFORT 79/100</span>
+                </div>
+                <p class="sb-hint">Compare route modes for Hauz Khas (Yellow) → Noida City Centre (Blue):</p>
+                <div class="sb-pipeline">
+                    <button type="button" class="sb-pipe-step" data-route="fastest">Fastest</button>
+                    <button type="button" class="sb-pipe-step" data-route="least">Least-Crowded</button>
+                    <button type="button" class="sb-pipe-step active" data-route="balanced">Balanced</button>
+                </div>
+                <div class="sb-rows" id="sb-rail-output">
+                    <div class="sb-row"><span>Trip Recommendation</span><span class="sb-tag-ok" id="sb-rail-rec">Go Now • 1.05 p/m² Optimal</span></div>
+                    <div class="sb-row"><span>Route Strategy</span><span class="sb-tag-ok" id="sb-rail-strat">43 min • 79/100 Comfort via Yamuna Bank</span></div>
+                </div>
+            `;
+            const routes = {
+                fastest: ['Go Now • 1.05 p/m² Density', '43 min minimum transit across 5 stations'],
+                least: ['Comfort 79/100 • Bypass Congested Core', 'Avoids Rajiv Chowk peak crowd (1.05 p/m² avg)'],
+                balanced: ['Go Now • 1.05 p/m² Optimal', '43 min • 79/100 Comfort via Yamuna Bank']
+            };
+            container.querySelectorAll('[data-route]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    container.querySelectorAll('[data-route]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const [rec, strat] = routes[btn.dataset.route] || routes.balanced;
+                    const recEl = container.querySelector('#sb-rail-rec');
+                    const stratEl = container.querySelector('#sb-rail-strat');
+                    if (recEl) recEl.textContent = rec;
+                    if (stratEl) stratEl.textContent = strat;
+                });
+            });
+            return;
+        }
+
         // Default interactive architecture telemetry walkthrough for any other project
         container.innerHTML = `
             <div class="sb-header">
