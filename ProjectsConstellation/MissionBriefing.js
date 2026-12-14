@@ -75,6 +75,7 @@ export class MissionBriefing {
                             <div class="pm-stage-callout-overlay" id="pm-stage-callout">
                                 <span class="pm-callout-kicker" id="pm-callout-kicker">[01] PROBLEM</span>
                                 <p class="pm-callout-text" id="pm-callout-text"></p>
+                                <div class="pm-callout-dynamic" id="pm-callout-dynamic"></div>
                             </div>
                             <!-- Prompt Motion-style Hover Bottom Player Controls -->
                             <div class="pm-video-controls" id="pm-video-controls">
@@ -318,14 +319,16 @@ export class MissionBriefing {
 
     updatePreviewCallout() {
         if (!this.currentProject) return;
+        const p = this.currentProject;
         const stages = [
-            { kicker: '[01] PROBLEM', text: this.currentProject.problem },
-            { kicker: '[02] ARCHITECTURE', text: this.currentProject.solution },
-            { kicker: '[03] MEASURABLE IMPACT', text: this.currentProject.impact }
+            { kicker: '[01] PROBLEM & CONTEXT', text: p.problem, mode: 'problem' },
+            { kicker: '[02] TELEMETRY & ARCHITECTURE', text: p.solution, mode: 'metrics' },
+            { kicker: '[03] BEFORE → AFTER BENCHMARK', text: p.impact, mode: 'benchmark' }
         ];
         const s = stages[this.previewStep] || stages[0];
         const kickerEl = this.panel.querySelector('#pm-callout-kicker');
         const textEl = this.panel.querySelector('#pm-callout-text');
+        const dynEl = this.panel.querySelector('#pm-callout-dynamic');
         const scrubber = this.panel.querySelector('#pm-vc-scrubber');
         const stepLbl = this.panel.querySelector('#pm-vc-step-label');
 
@@ -333,6 +336,24 @@ export class MissionBriefing {
         if (textEl) textEl.textContent = s.text;
         if (scrubber) scrubber.value = String(this.previewStep);
         if (stepLbl) stepLbl.textContent = `0${this.previewStep + 1} / 03`;
+
+        if (dynEl) {
+            if (s.mode === 'metrics' && p.metrics) {
+                dynEl.innerHTML = `<div class="pm-mini-metrics">${p.metrics.map(m =>
+                    `<div class="pm-mm-item"><span>${m.label}</span><strong>${m.value}</strong></div>`
+                ).join('')}</div>`;
+            } else if (s.mode === 'benchmark' && p.benchmark) {
+                const bm = p.benchmark;
+                dynEl.innerHTML = `
+                    <div class="pm-mini-bench">
+                        <div class="pm-mb-labels"><span>${bm.fromLabel}</span><strong class="reel-delta-green">${bm.nowLabel} (${bm.deltaLabel})</strong></div>
+                        <div class="pm-mb-bar"><span style="left: ${bm.fromPct}%; width: ${Math.max(10, bm.nowPct - bm.fromPct)}%;"></span></div>
+                    </div>
+                `;
+            } else {
+                dynEl.innerHTML = `<div class="pm-mini-tags">${(p.techStack || []).slice(0, 4).map(t => `<span>${t}</span>`).join('')}</div>`;
+            }
+        }
     }
 
     open(project) {
@@ -550,6 +571,47 @@ export class MissionBriefing {
             };
             container.querySelectorAll('input[type="range"]').forEach(r => r.addEventListener('input', updateFilter));
             updateFilter();
+            return;
+        }
+
+        if (project.id === 'quizwar') {
+            container.innerHTML = `
+                <div class="sb-header">
+                    <span class="sb-title"><i class="fa-solid fa-bolt"></i> QuizWar Real-Time Duel Sync</span>
+                    <span class="sb-badge">SOCKET.IO + REDIS</span>
+                </div>
+                <div class="sb-meter-row">
+                    <div class="sb-meter-labels">
+                        <span>Live WebSocket Round-Trip Latency</span>
+                        <strong id="sb-rtt-val">38 ms (60 FPS Synced)</strong>
+                    </div>
+                    <div class="sb-progress-track">
+                        <div class="sb-progress-fill" id="sb-rtt-bar" style="width: 18%; background: #10b981;"></div>
+                    </div>
+                </div>
+                <div class="sb-rows" id="sb-quiz-rows">
+                    <div class="sb-row"><span>Player A (You) — Streak ×2</span><span class="sb-tag-ok" id="sb-score-a">1,240 pts</span></div>
+                    <div class="sb-row"><span>Player B (Opponent)</span><span class="sb-tag-warn" id="sb-score-b">1,100 pts</span></div>
+                </div>
+                <button type="button" class="btn btn-primary sb-action-btn" id="sb-duel-ping">
+                    <i class="fa-solid fa-paper-plane"></i> Simulate Next Question Answer
+                </button>
+            `;
+            let scoreA = 1240;
+            let scoreB = 1100;
+            container.querySelector('#sb-duel-ping')?.addEventListener('click', () => {
+                const rtt = 28 + Math.floor(Math.random() * 19);
+                scoreA += 220;
+                scoreB += 150;
+                const valEl = container.querySelector('#sb-rtt-val');
+                const barEl = container.querySelector('#sb-rtt-bar');
+                const aEl = container.querySelector('#sb-score-a');
+                const bEl = container.querySelector('#sb-score-b');
+                if (valEl) valEl.textContent = `${rtt} ms (Hash Verified)`;
+                if (barEl) barEl.style.width = `${Math.min(40, rtt)}%`;
+                if (aEl) aEl.textContent = `${scoreA.toLocaleString()} pts`;
+                if (bEl) bEl.textContent = `${scoreB.toLocaleString()} pts`;
+            });
             return;
         }
 

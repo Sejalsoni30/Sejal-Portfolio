@@ -20,6 +20,14 @@ import { MissionBriefing } from './MissionBriefing.js';
 
 const STACK_TAGS = ['React', 'Node.js', 'TypeScript', 'Python', 'MongoDB', 'AI / LLM', 'Canvas / WebXR'];
 
+const REEL_SCENES = [
+    { id: 'intro', label: 'INTRO' },
+    { id: 'feature', label: 'FEATURE' },
+    { id: 'metrics', label: 'METRICS' },
+    { id: 'benchmark', label: 'BENCHMARK' },
+    { id: 'wall', label: '3D WALL' }
+];
+
 export class ConstellationSection {
     constructor(sectionElement) {
         this.section = sectionElement;
@@ -31,6 +39,13 @@ export class ConstellationSection {
         this.previewsPaused = false;
         this.activeProjectId = null;
         this.hoveredProjectId = null;
+
+        // Interactive Reel Stage state (demo.mp4 inspired)
+        this.reelProjectIdx = 0;
+        this.reelSceneIdx = 1; // Start on the signature 2-col Feature scene
+        this.reelPaused = false;
+        this.reelTimer = null;
+        this.reelFeatureCardIdx = 0;
 
         this.boundDocClick = (e) => {
             const sortWrap = this.section.querySelector('#pm-sort-wrap');
@@ -46,7 +61,10 @@ export class ConstellationSection {
         this.buildSectionSkeleton();
         this.initEngines();
         this.bindToolbarEvents();
+        this.bindReelEvents();
         this.bindMobileStarTrail();
+        this.renderReelStage();
+        this.startReelAutoplay();
         this.renderGallery();
         this.updateFilterCounts();
         this.applyViewMode();
@@ -166,8 +184,51 @@ export class ConstellationSection {
                 </div>
             </div>
 
-            <!-- Gallery Grid View (Prompt Motion Editorial Cards + Featured Card) -->
+            <!-- Gallery Grid View (Interactive Motion Reel + Editorial Cards + Featured Card) -->
             <div class="container pm-gallery-wrap" id="pm-gallery-wrap">
+                <!-- Demo.mp4-Inspired Interactive Multi-Scene Project Reel -->
+                <div class="pm-reel-stage" id="pm-reel-stage" aria-label="Interactive Project Showcase Stage">
+                    <div class="pm-reel-grid-bg" aria-hidden="true"></div>
+                    <div class="pm-reel-hud-top">
+                        <div class="pm-reel-brand">
+                            <span class="pm-reel-brand-name">SEJAL SONI // LIVE REEL</span>
+                            <div class="pm-reel-proj-tabs" id="pm-reel-proj-tabs" role="tablist" aria-label="Featured Reel Project">
+                                ${this.projects.slice(0, 5).map((p, idx) => `
+                                    <button type="button" class="pm-reel-proj-tab ${idx === 0 ? 'active' : ''}" data-reel-proj="${idx}" role="tab" aria-selected="${idx === 0}">
+                                        ${p.title.split(' ')[0]}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="pm-reel-hud-right">
+                            <span class="pm-reel-clock" id="pm-reel-clock">02 / 05</span>
+                            <button type="button" class="pm-reel-inspect-btn" id="pm-reel-inspect-btn">
+                                <span>Open Sandbox</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pm-reel-viewport" id="pm-reel-viewport"></div>
+
+                    <div class="pm-reel-hud-bottom">
+                        <button type="button" class="pm-reel-play-btn" id="pm-reel-play-btn" aria-label="Pause showcase reel">
+                            <i class="fa-solid fa-pause"></i>
+                        </button>
+                        <div class="pm-reel-chapters" role="tablist" aria-label="Showcase Scenes">
+                            ${REEL_SCENES.map((s, idx) => `
+                                <button type="button" class="pm-reel-chapter ${idx === 1 ? 'active' : ''}" data-reel-scene="${idx}" role="tab" aria-selected="${idx === 1}">
+                                    <span class="pm-ch-num">0${idx + 1}</span>
+                                    <span class="pm-ch-label">${s.label}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="pm-reel-progress-bar" aria-hidden="true">
+                            <span class="pm-reel-progress-fill" id="pm-reel-progress-fill"></span>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="pm-gallery-grid" id="pm-gallery-grid"></div>
             </div>
 
@@ -327,6 +388,7 @@ export class ConstellationSection {
         if (pauseBtn) {
             pauseBtn.addEventListener('click', () => {
                 this.previewsPaused = !this.previewsPaused;
+                this.reelPaused = this.previewsPaused;
                 pauseBtn.setAttribute('aria-pressed', String(this.previewsPaused));
                 pauseBtn.classList.toggle('is-paused', this.previewsPaused);
                 pauseBtn.innerHTML = this.previewsPaused
@@ -336,8 +398,301 @@ export class ConstellationSection {
                 if (galleryWrap) {
                     galleryWrap.classList.toggle('previews-paused', this.previewsPaused);
                 }
+                this.syncReelPlayIcon();
             });
         }
+    }
+
+    bindReelEvents() {
+        const projTabs = this.section.querySelectorAll('[data-reel-proj]');
+        projTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                this.reelProjectIdx = Number(tab.dataset.reelProj) || 0;
+                this.reelFeatureCardIdx = 0;
+                projTabs.forEach(t => {
+                    const active = t === tab;
+                    t.classList.toggle('active', active);
+                    t.setAttribute('aria-selected', String(active));
+                });
+                this.renderReelStage();
+            });
+        });
+
+        const chapterBtns = this.section.querySelectorAll('[data-reel-scene]');
+        chapterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                this.reelSceneIdx = Number(btn.dataset.reelScene) || 0;
+                this.syncReelChapterTabs();
+                this.renderReelStage();
+            });
+        });
+
+        const playBtn = this.section.querySelector('#pm-reel-play-btn');
+        playBtn?.addEventListener('click', () => {
+            this.reelPaused = !this.reelPaused;
+            this.syncReelPlayIcon();
+        });
+
+        const inspectBtn = this.section.querySelector('#pm-reel-inspect-btn');
+        inspectBtn?.addEventListener('click', () => {
+            const p = this.projects[this.reelProjectIdx] || this.projects[0];
+            if (p) {
+                this.selectProject(p);
+                this.briefing?.setStageMode('sandbox');
+            }
+        });
+    }
+
+    syncReelPlayIcon() {
+        const playBtn = this.section.querySelector('#pm-reel-play-btn');
+        const stage = this.section.querySelector('#pm-reel-stage');
+        if (playBtn) {
+            playBtn.innerHTML = this.reelPaused
+                ? '<i class="fa-solid fa-play"></i>'
+                : '<i class="fa-solid fa-pause"></i>';
+            playBtn.setAttribute('aria-label', this.reelPaused ? 'Play showcase reel' : 'Pause showcase reel');
+        }
+        if (stage) {
+            stage.classList.toggle('is-reel-paused', this.reelPaused);
+        }
+    }
+
+    syncReelChapterTabs() {
+        const chapterBtns = this.section.querySelectorAll('[data-reel-scene]');
+        chapterBtns.forEach(btn => {
+            const active = Number(btn.dataset.reelScene) === this.reelSceneIdx;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-selected', String(active));
+        });
+        const clock = this.section.querySelector('#pm-reel-clock');
+        if (clock) {
+            clock.textContent = `0${this.reelSceneIdx + 1} / 0${REEL_SCENES.length}`;
+        }
+        const fill = this.section.querySelector('#pm-reel-progress-fill');
+        if (fill) {
+            fill.style.width = `${((this.reelSceneIdx + 1) / REEL_SCENES.length) * 100}%`;
+        }
+    }
+
+    startReelAutoplay() {
+        this.stopReelAutoplay();
+        this.syncReelChapterTabs();
+        this.reelTimer = setInterval(() => {
+            if (this.reelPaused || this.viewMode !== 'gallery' || this.briefing?.isOpen) return;
+            this.reelSceneIdx = (this.reelSceneIdx + 1) % REEL_SCENES.length;
+            this.syncReelChapterTabs();
+            this.renderReelStage();
+        }, 4600);
+    }
+
+    stopReelAutoplay() {
+        if (this.reelTimer) {
+            clearInterval(this.reelTimer);
+            this.reelTimer = null;
+        }
+    }
+
+    renderReelStage() {
+        const viewport = this.section.querySelector('#pm-reel-viewport');
+        if (!viewport) return;
+
+        const project = this.projects[this.reelProjectIdx] || this.projects[0];
+        const catConfig = CATEGORY_CONFIG[project.category] || CATEGORY_CONFIG.all;
+        const sceneId = REEL_SCENES[this.reelSceneIdx]?.id || 'feature';
+
+        if (sceneId === 'intro') {
+            viewport.innerHTML = `
+                <div class="reel-scene reel-scene-intro">
+                    <div class="reel-diag-ticker reel-ticker-top">
+                        <div class="reel-ticker-track">
+                            <span>SKYGUARD AI • -35% STORAGE BLOAT &nbsp;•&nbsp; SHOPSMART AI • 80% FASTER POS &nbsp;•&nbsp; VISIONAI • +50% EXPORTS &nbsp;•&nbsp; QUIZWAR • &lt;50MS SYNC &nbsp;•&nbsp;</span>
+                            <span>SKYGUARD AI • -35% STORAGE BLOAT &nbsp;•&nbsp; SHOPSMART AI • 80% FASTER POS &nbsp;•&nbsp; VISIONAI • +50% EXPORTS &nbsp;•&nbsp; QUIZWAR • &lt;50MS SYNC &nbsp;•&nbsp;</span>
+                        </div>
+                    </div>
+                    <div class="reel-intro-center">
+                        <span class="reel-intro-eyebrow">${project.handle} • ${catConfig.label.toUpperCase()}</span>
+                        <h3 class="reel-rgb-headline" data-text="${project.title.toUpperCase()}">${project.title.toUpperCase()}</h3>
+                        <p class="reel-intro-sub">${project.tagline}</p>
+                    </div>
+                    <div class="reel-diag-ticker reel-ticker-bottom">
+                        <div class="reel-ticker-track reverse">
+                            <span>${(project.techStack || []).join(' • ')} &nbsp;•&nbsp; ${project.badgeText || project.status} &nbsp;•&nbsp;</span>
+                            <span>${(project.techStack || []).join(' • ')} &nbsp;•&nbsp; ${project.badgeText || project.status} &nbsp;•&nbsp;</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        if (sceneId === 'feature') {
+            const notes = [
+                { tag: 'PROBLEM', text: project.problem },
+                { tag: 'ARCHITECTURE', text: project.solution },
+                { tag: 'IMPACT', text: project.impact }
+            ];
+            viewport.innerHTML = `
+                <div class="reel-scene reel-scene-feature">
+                    <div class="reel-feature-left">
+                        <div class="reel-kicker-row">
+                            <span class="reel-kicker-line"></span>
+                            <span class="reel-kicker-text">0${this.reelProjectIdx + 1} ${catConfig.label.toUpperCase()}</span>
+                        </div>
+                        <h3 class="reel-feature-headline">
+                            <span>${project.headlineTop || project.title}</span>
+                            <span class="reel-headline-accent">${project.headlineAccent || 'built to scale.'}</span>
+                        </h3>
+                        <div class="reel-live-pill-row">
+                            <span class="reel-live-pill"><span class="reel-live-dot"></span> ${project.status.toUpperCase()}</span>
+                            <span class="reel-live-sub">${project.badgeText || 'Interactive Architecture'}</span>
+                        </div>
+                        <div class="reel-stacked-cards">
+                            ${notes.map((n, idx) => `
+                                <button type="button" class="reel-mini-card ${idx === this.reelFeatureCardIdx ? 'active' : ''}" data-reel-note="${idx}">
+                                    <span class="reel-mini-tag">${n.tag}</span>
+                                    <span class="reel-mini-text">${n.text}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="reel-feature-right">
+                        <div class="reel-tilted-frame" data-open-reel-proj="${project.id}">
+                            <div class="reel-frame-topbar">
+                                <span class="reel-frame-title">${project.title}</span>
+                                <span class="reel-frame-btn">${project.badgeText || 'Explore'}</span>
+                            </div>
+                            <div class="reel-frame-img-wrap">
+                                <img src="${project.image}" alt="${project.title} interactive preview">
+                            </div>
+                            <div class="reel-frame-caption">${notes[this.reelFeatureCardIdx].text}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            viewport.querySelectorAll('[data-reel-note]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    this.reelFeatureCardIdx = Number(btn.dataset.reelNote) || 0;
+                    this.renderReelStage();
+                });
+            });
+            viewport.querySelector('[data-open-reel-proj]')?.addEventListener('click', () => {
+                this.selectProject(project);
+            });
+            return;
+        }
+
+        if (sceneId === 'metrics') {
+            const metrics = project.metrics || [];
+            viewport.innerHTML = `
+                <div class="reel-scene reel-scene-metrics">
+                    <div class="reel-telemetry-card">
+                        <div class="reel-tel-head">
+                            <div class="reel-tel-id">
+                                <span class="reel-tel-avatar" style="background: ${catConfig.color};">${project.title.charAt(0)}</span>
+                                <div>
+                                    <strong>${project.title}</strong>
+                                    <span>${project.handle} • ${project.dateLabel}</span>
+                                </div>
+                            </div>
+                            <span class="reel-beat-pill">${project.badgeText || 'VERIFIED'}</span>
+                        </div>
+                        <div class="reel-tel-stack">
+                            ${(project.techStack || []).slice(0, 5).map(t => `<span class="reel-tel-chip">${t}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="reel-big-metrics-row">
+                        ${metrics.map((m, i) => `
+                            <div class="reel-big-metric" style="animation-delay: ${i * 90}ms">
+                                <span class="reel-bm-label">${m.label}</span>
+                                <strong class="reel-bm-val">${m.value}</strong>
+                                <span class="reel-bm-sub">${m.sub}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        if (sceneId === 'benchmark') {
+            const bm = project.benchmark || {
+                fromLabel: 'BEFORE', nowLabel: 'AFTER', deltaLabel: 'Verified Improvement',
+                fromPct: 22, nowPct: 78, ticks: ['0', '25', '50', '75', '100']
+            };
+            viewport.innerHTML = `
+                <div class="reel-scene reel-scene-benchmark">
+                    <div class="reel-bench-left">
+                        <div class="reel-kicker-row">
+                            <span class="reel-kicker-line"></span>
+                            <span class="reel-kicker-text">04 PERFORMANCE BENCHMARK</span>
+                        </div>
+                        <h3 class="reel-feature-headline">
+                            <span>Benchmarks,</span>
+                            <span class="reel-headline-accent">decoded.</span>
+                        </h3>
+                        <div class="reel-scale-wrap">
+                            <div class="reel-scale-now-badge" style="left: ${bm.nowPct}%;">
+                                <span>${bm.nowLabel}</span>
+                                <strong>${project.badgeText || 'TARGET'}</strong>
+                            </div>
+                            <div class="reel-scale-track">
+                                <div class="reel-scale-fill" style="left: ${bm.fromPct}%; width: ${Math.max(8, bm.nowPct - bm.fromPct)}%;"></div>
+                                <span class="reel-scale-dot from" style="left: ${bm.fromPct}%;" title="${bm.fromLabel}"></span>
+                                <span class="reel-scale-dot now" style="left: ${bm.nowPct}%;" title="${bm.nowLabel}"></span>
+                            </div>
+                            <div class="reel-scale-ticks">
+                                ${(bm.ticks || []).map(t => `<span>${t}</span>`).join('')}
+                            </div>
+                            <div class="reel-scale-labels">
+                                <span>${bm.fromLabel}</span>
+                                <strong class="reel-delta-green">${bm.deltaLabel}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="reel-bench-right">
+                        <div class="reel-takeaways-card">
+                            <div class="reel-tk-head">
+                                <span>KEY TAKEAWAYS • ${project.title.toUpperCase()}</span>
+                                <button type="button" class="reel-tk-btn" data-open-bench="${project.id}">Try Demo →</button>
+                            </div>
+                            <ul class="reel-tk-list">
+                                <li><strong>Challenge:</strong> ${project.problem}</li>
+                                <li><strong>Architecture:</strong> ${project.solution}</li>
+                                <li><strong>Result:</strong> ${project.impact}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+            viewport.querySelector('[data-open-bench]')?.addEventListener('click', () => {
+                this.selectProject(project);
+                this.briefing?.setStageMode('sandbox');
+            });
+            return;
+        }
+
+        // Scene 4: Angled 3D Perspective Wall (frame_06.png style)
+        viewport.innerHTML = `
+            <div class="reel-scene reel-scene-wall">
+                <div class="reel-wall-3d">
+                    ${this.projects.concat(this.projects.slice(0, 4)).map(p => `
+                        <button type="button" class="reel-wall-tile" data-wall-proj="${p.id}" title="Open ${p.title}">
+                            <img src="${p.image}" alt="${p.title}">
+                            <span class="reel-wall-label">${p.title}</span>
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="reel-wall-cta-overlay">
+                    <span>Click any live project card to launch its interactive sandbox</span>
+                </div>
+            </div>
+        `;
+        viewport.querySelectorAll('[data-wall-proj]').forEach(tile => {
+            tile.addEventListener('click', () => {
+                const p = getProjectById(tile.dataset.wallProj);
+                if (p) this.selectProject(p);
+            });
+        });
     }
 
     closeSortMenu() {
@@ -576,6 +931,7 @@ export class ConstellationSection {
     }
 
     destroy() {
+        this.stopReelAutoplay();
         document.removeEventListener('click', this.boundDocClick);
         if (this.canvasEngine) this.canvasEngine.destroy();
         if (this.nodesOverlay) this.nodesOverlay.destroy();

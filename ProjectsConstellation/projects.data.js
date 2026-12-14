@@ -81,6 +81,22 @@ export const PROJECTS = [
         dateLabel: '2026',
         popularity: 98,
         tags: ['React', 'Node.js', 'Python', 'MongoDB', 'AI / LLM'],
+        headlineTop: 'Cloud storage,',
+        headlineAccent: 'deduplicated.',
+        badgeText: 'SAVED 35%',
+        metrics: [
+            { label: 'STORAGE SAVED', value: '35%', sub: 'across 10GB+ repos' },
+            { label: 'LOOKUP LATENCY', value: '-42%', sub: 'block verification' },
+            { label: 'HASH ENGINE', value: 'SHA-256', sub: 'content-addressable' }
+        ],
+        benchmark: {
+            fromLabel: 'BEFORE 10.0 GB',
+            nowLabel: 'NOW 6.5 GB',
+            deltaLabel: '-35% redundant bloat',
+            fromPct: 22,
+            nowPct: 76,
+            ticks: ['12 GB', '10 GB', '8 GB', '6.5 GB', '5 GB']
+        },
         size: 'flagship',
         coords: { x: 0.28, y: 0.48 },
         connections: ['shopsmart-ai', 'visionai', 'agrosense-ai', 'testtruth']
@@ -102,6 +118,22 @@ export const PROJECTS = [
         dateLabel: '2026',
         popularity: 96,
         tags: ['React', 'Node.js', 'MongoDB', 'AI / LLM'],
+        headlineTop: 'Voice to bill,',
+        headlineAccent: 'in milliseconds.',
+        badgeText: '80% FASTER',
+        metrics: [
+            { label: 'BILLING SPEED', value: '80%', sub: 'faster entry time' },
+            { label: 'GST SYNC', value: '0 Errors', sub: 'automated ledger' },
+            { label: 'VOICE ENGINE', value: '<1s', sub: 'Gemini + Web Speech' }
+        ],
+        benchmark: {
+            fromLabel: 'MANUAL 45s',
+            nowLabel: 'VOICE 9s',
+            deltaLabel: '80% faster checkout',
+            fromPct: 18,
+            nowPct: 82,
+            ticks: ['50s', '40s', '30s', '15s', '9s']
+        },
         size: 'flagship',
         coords: { x: 0.68, y: 0.44 },
         connections: ['skyguard-ai', 'visionai', 'campus-os', 'quizwar']
@@ -123,6 +155,22 @@ export const PROJECTS = [
         dateLabel: '2025',
         popularity: 94,
         tags: ['React', 'Node.js', 'AI / LLM', 'Canvas / WebXR'],
+        headlineTop: 'Frame-accurate,',
+        headlineAccent: 'in the browser.',
+        badgeText: '+50% EXPORT',
+        metrics: [
+            { label: 'EXPORT SPEED', value: '+50%', sub: 'cloud pipeline' },
+            { label: 'TIMELINE SYNC', value: '60 FPS', sub: 'sub-frame render' },
+            { label: 'CLOUD TARGET', value: 'Drive API', sub: 'direct export' }
+        ],
+        benchmark: {
+            fromLabel: 'LEGACY 20 FPS',
+            nowLabel: 'NOW 60 FPS',
+            deltaLabel: '+50% export throughput',
+            fromPct: 24,
+            nowPct: 84,
+            ticks: ['15fps', '24fps', '30fps', '48fps', '60fps']
+        },
         size: 'large',
         coords: { x: 0.48, y: 0.24 },
         connections: ['skyguard-ai', 'shopsmart-ai', 'aetheris', 'testtruth']
@@ -144,6 +192,22 @@ export const PROJECTS = [
         dateLabel: '2025',
         popularity: 90,
         tags: ['Node.js', 'Canvas / WebXR'],
+        headlineTop: 'Real-time duels,',
+        headlineAccent: 'zero desync.',
+        badgeText: '<50MS RTT',
+        metrics: [
+            { label: 'SOCKET SYNC', value: '<50ms', sub: 'Redis pub/sub' },
+            { label: 'FRAME RATE', value: '60 FPS', sub: 'under load' },
+            { label: 'INTEGRITY', value: 'Hashed', sub: 'verified scores' }
+        ],
+        benchmark: {
+            fromLabel: 'POLLING 420ms',
+            nowLabel: 'WS <45ms',
+            deltaLabel: '9x faster state sync',
+            fromPct: 20,
+            nowPct: 80,
+            ticks: ['500ms', '300ms', '150ms', '80ms', '45ms']
+        },
         size: 'medium',
         coords: { x: 0.84, y: 0.68 },
         connections: ['shopsmart-ai', 'campus-os']
@@ -165,6 +229,22 @@ export const PROJECTS = [
         dateLabel: '2026',
         popularity: 92,
         tags: ['TypeScript', 'Canvas / WebXR'],
+        headlineTop: 'Spatial graphs,',
+        headlineAccent: 'at 90 FPS.',
+        badgeText: '5,000+ NODES',
+        metrics: [
+            { label: 'NODE CAPACITY', value: '5,000+', sub: 'volumetric clusters' },
+            { label: 'RENDER LOOP', value: '90 FPS', sub: 'WebXR + GLSL' },
+            { label: 'INPUT MODE', value: '6-DOF', sub: 'gesture & desktop' }
+        ],
+        benchmark: {
+            fromLabel: '2D DOM 400',
+            nowLabel: 'WEBXR 5,000+',
+            deltaLabel: '12x spatial density',
+            fromPct: 22,
+            nowPct: 86,
+            ticks: ['400', '1.2k', '2.5k', '4k', '5k+']
+        },
         size: 'large',
         coords: { x: 0.76, y: 0.18 },
         connections: ['visionai', 'shopsmart-ai']
@@ -186,6 +266,22 @@ export const PROJECTS = [
         dateLabel: '2025',
         popularity: 88,
         tags: ['React', 'Python', 'AI / LLM'],
+        headlineTop: 'Explainable AI,',
+        headlineAccent: 'for precision crops.',
+        badgeText: '94.6% YIELD',
+        metrics: [
+            { label: 'WATER SAVED', value: '-28%', sub: 'multi-crop cycle' },
+            { label: 'YIELD HEALTH', value: '94.6%', sub: 'optimal accuracy' },
+            { label: 'EXPLAINABILITY', value: 'SHAP', sub: 'plain-language AI' }
+        ],
+        benchmark: {
+            fromLabel: 'BASELINE 100%',
+            nowLabel: 'SMART 72%',
+            deltaLabel: '-28% irrigation usage',
+            fromPct: 20,
+            nowPct: 74,
+            ticks: ['100%', '92%', '84%', '76%', '72%']
+        },
         size: 'large',
         coords: { x: 0.18, y: 0.74 },
         connections: ['skyguard-ai', 'campus-os']
@@ -207,6 +303,22 @@ export const PROJECTS = [
         dateLabel: '2025',
         popularity: 85,
         tags: ['React', 'Node.js'],
+        headlineTop: 'Unified campus,',
+        headlineAccent: 'one microservice mesh.',
+        badgeText: '4,000+ USERS',
+        metrics: [
+            { label: 'ACTIVE SCALE', value: '4,000+', sub: 'students & faculty' },
+            { label: 'BATCH SYNC', value: '<300ms', sub: 'attendance engine' },
+            { label: 'STACK', value: 'Prisma', sub: 'Postgres + Redis' }
+        ],
+        benchmark: {
+            fromLabel: 'LEGACY 2.4s',
+            nowLabel: 'NOW 280ms',
+            deltaLabel: '88% faster queries',
+            fromPct: 20,
+            nowPct: 82,
+            ticks: ['2.4s', '1.6s', '900ms', '500ms', '280ms']
+        },
         size: 'medium',
         coords: { x: 0.48, y: 0.78 },
         connections: ['skyguard-ai', 'shopsmart-ai', 'quizwar', 'agrosense-ai']
@@ -228,6 +340,22 @@ export const PROJECTS = [
         dateLabel: '2026',
         popularity: 89,
         tags: ['TypeScript', 'Node.js', 'AI / LLM'],
+        headlineTop: 'Flaky CI tests,',
+        headlineAccent: 'caught & patched.',
+        badgeText: '73% CAUGHT',
+        metrics: [
+            { label: 'RACE DETECTION', value: '73%', sub: 'caught pre-prod' },
+            { label: 'SUITE SCALE', value: '500+', sub: 'integration specs' },
+            { label: 'ANALYZER', value: 'AST + AI', sub: 'static & trace diff' }
+        ],
+        benchmark: {
+            fromLabel: 'MANUAL 4.5h',
+            nowLabel: 'AUTO 18m',
+            deltaLabel: '73% flaky tests isolated',
+            fromPct: 18,
+            nowPct: 78,
+            ticks: ['4.5h', '3h', '1.5h', '45m', '18m']
+        },
         size: 'medium',
         coords: { x: 0.14, y: 0.22 },
         connections: ['skyguard-ai', 'visionai']
