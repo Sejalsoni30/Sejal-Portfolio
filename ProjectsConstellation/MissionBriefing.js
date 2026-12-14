@@ -690,6 +690,51 @@ export class MissionBriefing {
             return;
         }
 
+        if (project.id === 'digikhata') {
+            container.innerHTML = `
+                <div class="sb-header">
+                    <span class="sb-title"><i class="fa-solid fa-book-open"></i> DigiKhata — Multilingual WhatsApp Ledger</span>
+                    <span class="sb-badge">SQLITE + GENIFFY</span>
+                </div>
+                <p class="sb-hint">Tap a customer message (Hinglish or Hindi) to preview deterministic extraction &amp; Geniffy memory:</p>
+                <div class="sb-chip-actions">
+                    <button type="button" class="sb-voice-chip" data-msg="sharma">"Sharma ji: 2kg atta, 1L tel likha lena"</button>
+                    <button type="button" class="sb-voice-chip" data-msg="rekha">"रेखा दीदी: ₹200 UPI जमा किया"</button>
+                </div>
+                <div class="sb-rows" id="sb-khata-output">
+                    <div class="sb-row"><span>Customer (Geniffy Memory)</span><span class="sb-tag-ok">R.K. Sharma (alias: Sharma ji)</span></div>
+                    <div class="sb-row"><span>Extracted Items</span><span class="sb-tag-ok">2kg Atta + 1L Oil (Confirm ₹240)</span></div>
+                    <div class="sb-row"><span>SQLite Ledger Action</span><span class="sb-tag-warn">Udhaar Debit • Confirm Card</span></div>
+                </div>
+            `;
+            const samples = {
+                sharma: [
+                    ['R.K. Sharma (alias: Sharma ji)', 'sb-tag-ok'],
+                    ['2kg Atta + 1L Oil (Confirm ₹240)', 'sb-tag-ok'],
+                    ['Udhaar Debit • Confirm Card', 'sb-tag-warn']
+                ],
+                rekha: [
+                    ['Rekha Didi (pref: UPI Payment)', 'sb-tag-ok'],
+                    ['Payment Credit -₹200.00', 'sb-tag-ok'],
+                    ['SQLite Balance Settled (+Reminder Ready)', 'sb-tag-ok']
+                ]
+            };
+            container.querySelectorAll('[data-msg]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const [c, i, a] = samples[btn.dataset.msg] || samples.sharma;
+                    const rows = container.querySelector('#sb-khata-output');
+                    if (rows) {
+                        rows.innerHTML = `
+                            <div class="sb-row"><span>Customer (Geniffy Memory)</span><span class="${c[1]}">${c[0]}</span></div>
+                            <div class="sb-row"><span>Extracted Entry</span><span class="${i[1]}">${i[0]}</span></div>
+                            <div class="sb-row"><span>SQLite Ledger Action</span><span class="${a[1]}">${a[0]}</span></div>
+                        `;
+                    }
+                });
+            });
+            return;
+        }
+
         // Default interactive architecture telemetry walkthrough for any other project
         container.innerHTML = `
             <div class="sb-header">

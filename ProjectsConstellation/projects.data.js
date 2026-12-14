@@ -250,6 +250,43 @@ export const PROJECTS = [
         connections: ['visionai', 'shopsmart-ai', 'blinkit-ops']
     },
     {
+        id: 'digikhata',
+        title: 'DigiKhata',
+        tagline: 'AI digital khata turning multilingual WhatsApp messages into a deterministic SQLite ledger.',
+        category: 'fullstack',
+        status: 'Live',
+        techStack: ['Python', 'JavaScript', 'SQLite', 'Geniffy Memory', 'Gemini AI', 'Confirm Loop'],
+        problem: 'Kirana shopkeepers lose customer udhaar balances, item prices, and aliases across cluttered WhatsApp chats in English, Hindi, Hinglish, Marathi, and Gujarati.',
+        solution: 'Built DigiKhata combining an immutable SQLite double-entry ledger with isolated Geniffy shopkeeper memory and a multilingual parser that triggers Confirm Cards before saving uncertain prices.',
+        impact: 'Parses orders and payments across 5 Indian languages with zero LLM balance hallucination, drafting one-tap polite payment reminders for neighbourhood retailers.',
+        liveUrl: 'https://digikhata-tan.vercel.app/',
+        githubUrl: 'https://github.com/Sejalsoni30/DigiKhata',
+        image: 'assets/images/projects/digikhata.jpg',
+        handle: '@digikhata-ledger',
+        dateLabel: '2026',
+        popularity: 94.5,
+        tags: ['Python', 'AI / LLM'],
+        headlineTop: 'WhatsApp orders,',
+        headlineAccent: 'zero-error khata.',
+        badgeText: '5 LANGUAGES',
+        metrics: [
+            { label: 'LANGUAGES', value: '5 Scripts', sub: 'EN · HI · Hinglish · MR · GU' },
+            { label: 'LEDGER MATH', value: 'SQLite', sub: 'immutable audit entries' },
+            { label: 'SHOP MEMORY', value: 'Geniffy', sub: 'isolated customer habits' }
+        ],
+        benchmark: {
+            fromLabel: 'PAPER KHATA',
+            nowLabel: '1-TAP PARSE',
+            deltaLabel: 'Zero balance drift',
+            fromPct: 20,
+            nowPct: 86,
+            ticks: ['Paper', 'Chat', 'Extract', 'Confirm', 'Ledger']
+        },
+        size: 'large',
+        coords: { x: 0.50, y: 0.54 },
+        connections: ['blinkit-ops', 'shopsmart-ai', 'aetheris']
+    },
+    {
         id: 'agrosense-ai',
         title: 'AgroSense AI Research',
         tagline: 'Explainable agricultural intelligence for precision crop irrigation.',

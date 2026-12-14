@@ -55,11 +55,12 @@ This portfolio is built **from scratch** using HTML5, Vanilla CSS, and JavaScrip
 | # | Project | Description | Stack | Live |
 |---|---------|-------------|-------|------|
 | 1 | 🛒 **ShopSmart AI** | Smart grocery & AI storefront featuring "Ask AI" budget search, conversational assistant, and side-by-side product compare | React.js · AI Assistant · Node.js · Vercel | [View Live →](https://shop-smart-ai-murex.vercel.app/) |
-| 2 | 🎓 **Virtual Educator** | AI-driven virtual teaching platform generating lessons, quizzes & adaptive learning paths | React.js · Gemini API · AI/LLM · Vercel | [View Live →](https://ai-teacher-five-zeta.vercel.app/) |
-| 3 | ⚡ **Blinkit Dark Store Fulfillment Analyzer** | 10-minute SLA analytics & ML breach-risk platform tracking Assign, Pick, Pack, Handover & Ride with What-If capacity simulation | React.js · Node.js · Socket.IO · ML | [View Live →](https://blinkit-eosin-eight.vercel.app/) |
-| 4 | 🌌 **Aetheris — Spatial Growth & Intent Engine** | 60 FPS WebGL spatial marketing engine with 0.8ms neural raycasting, 3D Shader Sandbox, heatmaps, and swarm telemetry | JavaScript · Three.js · WebGL · GLSL | [View Live →](https://sejalsoni30.github.io/Aetheris/) |
-| 5 | 🎬 **VideoAI Cloud Editor** | Web-based video editor with Google Drive API, real-time filters & dynamic timeline | React.js · Node.js · Google Drive API | — |
-| 6 | 🎮 **Quiz-War** | Interactive quiz app with countdown timers, live score tracking, and responsive layout | HTML5 · CSS · JavaScript | — |
+| 2 | ⚡ **Blinkit Dark Store Fulfillment Analyzer** | 10-minute SLA analytics & ML breach-risk platform tracking Assign, Pick, Pack, Handover & Ride with What-If capacity simulation | React.js · Node.js · Socket.IO · ML | [View Live →](https://blinkit-eosin-eight.vercel.app/) |
+| 3 | 🌌 **Aetheris — Spatial Growth & Intent Engine** | 60 FPS WebGL spatial marketing engine with 0.8ms neural raycasting, 3D Shader Sandbox, heatmaps, and swarm telemetry | JavaScript · Three.js · WebGL · GLSL | [View Live →](https://sejalsoni30.github.io/Aetheris/) |
+| 4 | 📒 **DigiKhata** | AI digital khata turning English, Hindi, Hinglish, Marathi & Gujarati WhatsApp orders into an immutable SQLite ledger with Geniffy memory | Python · JavaScript · SQLite · Geniffy | [View Live →](https://digikhata-tan.vercel.app/) |
+| 5 | 🎓 **Virtual Educator** | AI-driven virtual teaching platform generating lessons, quizzes & adaptive learning paths | React.js · Gemini API · AI/LLM · Vercel | [View Live →](https://ai-teacher-five-zeta.vercel.app/) |
+| 6 | 🎬 **VideoAI Cloud Editor** | Web-based video editor with Google Drive API, real-time filters & dynamic timeline | React.js · Node.js · Google Drive API | — |
+| 7 | 🎮 **Quiz-War** | Interactive quiz app with countdown timers, live score tracking, and responsive layout | HTML5 · CSS · JavaScript | — |
 
 > 📂 Source code for all projects: [github.com/Sejalsoni30](https://github.com/Sejalsoni30)
 
