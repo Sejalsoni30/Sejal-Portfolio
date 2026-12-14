@@ -644,6 +644,52 @@ export class MissionBriefing {
             return;
         }
 
+        if (project.id === 'aetheris') {
+            container.innerHTML = `
+                <div class="sb-header">
+                    <span class="sb-title"><i class="fa-solid fa-cube"></i> Aetheris v4.2 — Spatial Intent Console</span>
+                    <span class="sb-badge">60 FPS • 0.8ms RAYCAST</span>
+                </div>
+                <p class="sb-hint">Switch between Aetheris Nexus modules or tune the 3D shader bloom intensity:</p>
+                <div class="sb-pipeline">
+                    <button type="button" class="sb-pipe-step active" data-mode="studio">Studio (3)</button>
+                    <button type="button" class="sb-pipe-step" data-mode="heatmap">Heatmap</button>
+                    <button type="button" class="sb-pipe-step" data-mode="swarm">Swarm</button>
+                    <button type="button" class="sb-pipe-step" data-mode="roi">ROI Model</button>
+                </div>
+                <div class="sb-sliders">
+                    <label>3D Shader Glow <input type="range" min="90" max="145" value="110" id="sb-aeth-glow"></label>
+                </div>
+                <div class="sb-rows" id="sb-aeth-telemetry">
+                    <div class="sb-row"><span>Active Viewport</span><span class="sb-tag-ok" id="sb-aeth-mode">Neural Sphere &amp; Orbit Ring</span></div>
+                    <div class="sb-row"><span>Raycast Telemetry</span><span class="sb-tag-ok" id="sb-aeth-perf">0.8 ms • 60 FPS Locked</span></div>
+                </div>
+            `;
+            const modes = {
+                studio: ['Neural Sphere & Orbit Ring', '0.8 ms • 60 FPS Locked'],
+                heatmap: ['Spatial Intent Hotspots (4 Clusters)', '1.1 ms • High-Conversion Zone'],
+                swarm: ['Autonomous Trajectory Agents (24 Nodes)', '0.9 ms • Live Touchpoints'],
+                roi: ['Attributed Conversion Lift (+34%)', '0.7 ms • Real-Time ROI Calc']
+            };
+            container.querySelectorAll('.sb-pipe-step').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    container.querySelectorAll('.sb-pipe-step').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const [viewLabel, perfLabel] = modes[btn.dataset.mode] || modes.studio;
+                    const modeEl = container.querySelector('#sb-aeth-mode');
+                    const perfEl = container.querySelector('#sb-aeth-perf');
+                    if (modeEl) modeEl.textContent = viewLabel;
+                    if (perfEl) perfEl.textContent = perfLabel;
+                });
+            });
+            container.querySelector('#sb-aeth-glow')?.addEventListener('input', (e) => {
+                const v = Number(e.target.value || 110);
+                const perfEl = container.querySelector('#sb-aeth-perf');
+                if (perfEl) perfEl.textContent = `Shader Gain ${v}% • 0.8 ms Raycast`;
+            });
+            return;
+        }
+
         // Default interactive architecture telemetry walkthrough for any other project
         container.innerHTML = `
             <div class="sb-header">
