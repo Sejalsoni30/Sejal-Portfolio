@@ -469,7 +469,44 @@ export const PROJECTS = [
         },
         size: 'large',
         coords: { x: 0.78, y: 0.78 },
-        connections: ['aetheris', 'railpulse-ai', 'practo-tracker']
+        connections: ['aetheris', 'railpulse-ai', 'practo-tracker', 'sourceflow-ai']
+    },
+    {
+        id: 'sourceflow-ai',
+        title: 'SourceFlow AI',
+        tagline: 'FastAPI Pareto multi-supplier optimizer scoring vendors, splitting orders & explaining trade-offs.',
+        category: 'ecommerce',
+        status: 'Live',
+        techStack: ['React.js', 'FastAPI', 'Pareto Solver', 'Canvas Physics', 'Explainable AI', 'CSS Glass UI'],
+        problem: 'SMB procurement teams waste hours reconciling fragmented vendor quotes and risk cascading delays by single-sourcing bulk orders.',
+        solution: 'Engineered SourceFlow 2.4 with real-time supplier radar scoring, Pareto-optimal multi-vendor order splitting, what-if margin sliders, Risk Radar alerts, and plain-language trade-off reasoning.',
+        impact: 'Delivers an average 23% procurement cost reduction, 4.2x faster sourcing decisions, and 98% on-time delivery through hedged order splits.',
+        liveUrl: 'https://source-flow-53fm.vercel.app/',
+        githubUrl: 'https://github.com/Sejalsoni30/SourceFlow',
+        image: 'assets/images/projects/sourceflow-ai.jpg',
+        handle: '@sourceflow-ai',
+        dateLabel: '2026',
+        popularity: 94.005,
+        tags: ['React', 'Python', 'AI / LLM'],
+        headlineTop: 'Source smarter,',
+        headlineAccent: 'split every order.',
+        badgeText: '-23% COST SAVED',
+        metrics: [
+            { label: 'COST SAVINGS', value: '23%', sub: 'avg procurement delta' },
+            { label: 'DECISION SPEED', value: '4.2x', sub: 'Pareto vendor split' },
+            { label: 'DELIVERY SLA', value: '98%', sub: 'hedged on-time rate' }
+        ],
+        benchmark: {
+            fromLabel: 'SINGLE VENDOR',
+            nowLabel: 'PARETO SPLIT 60/40',
+            deltaLabel: '23% avg procurement savings',
+            fromPct: 22,
+            nowPct: 88,
+            ticks: ['Quotes', 'Score', 'Risk', 'Split', 'Saved']
+        },
+        size: 'large',
+        coords: { x: 0.62, y: 0.62 },
+        connections: ['blinkit-ops', 'shopsmart-ai', 'shiftguard-6g']
     }
 ];
 

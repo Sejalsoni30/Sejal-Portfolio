@@ -917,6 +917,42 @@ export class MissionBriefing {
             return;
         }
 
+        if (project.id === 'sourceflow-ai') {
+            container.innerHTML = `
+                <div class="sb-header">
+                    <span class="sb-title"><i class="fa-solid fa-scale-balanced"></i> SourceFlow 2.4 — Pareto Order-Split Simulator</span>
+                    <span class="sb-badge">FASTAPI • RISK RADAR</span>
+                </div>
+                <p class="sb-hint">Choose an optimization priority to compute the hedged supplier split &amp; savings delta:</p>
+                <div class="sb-pipeline">
+                    <button type="button" class="sb-pipe-step" data-sf="cost">Lowest Cost</button>
+                    <button type="button" class="sb-pipe-step active" data-sf="balanced">Balanced Pareto</button>
+                    <button type="button" class="sb-pipe-step" data-sf="sla">Zero Risk SLA</button>
+                </div>
+                <div class="sb-rows" id="sb-sf-out">
+                    <div class="sb-row"><span>Optimal Allocation</span><span class="sb-tag-ok" id="sb-sf-split">60% Alpha Components · 40% Nimbus Logistics</span></div>
+                    <div class="sb-row"><span>Explainable Rationale</span><span class="sb-tag-ok" id="sb-sf-why">23% Cost Saved • 98% On-Time SLA Hedge</span></div>
+                </div>
+            `;
+            const modes = {
+                cost: ['75% ValueFab Co. · 25% Alpha Components', '26% Unit Savings • 4.2x Faster Approval (Med Risk)'],
+                balanced: ['60% Alpha Components · 40% Nimbus Logistics', '23% Cost Saved • 98% On-Time SLA Hedge'],
+                sla: ['50% Apex Certified · 50% Nimbus Logistics', '99.4% On-Time Assurance • Port Delay Buffered']
+            };
+            container.querySelectorAll('[data-sf]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    container.querySelectorAll('[data-sf]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const [sp, why] = modes[btn.dataset.sf] || modes.balanced;
+                    const spEl = container.querySelector('#sb-sf-split');
+                    const wEl = container.querySelector('#sb-sf-why');
+                    if (spEl) spEl.textContent = sp;
+                    if (wEl) wEl.textContent = why;
+                });
+            });
+            return;
+        }
+
         // Default interactive architecture telemetry walkthrough for any other project
         container.innerHTML = `
             <div class="sb-header">
