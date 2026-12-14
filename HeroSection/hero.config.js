@@ -98,12 +98,12 @@ export const HERO_CONFIG = {
         
         // Asset URLs
         assets: {
-            base: "hero-eye-base.png",
-            irisLeft: "hero-iris-left.png",
-            irisRight: "hero-iris-right.png",
-            eyelidsClosed: "hero-eyelids-closed.png",
-            fallback: "hero-cutout.webp",
-            fallback2x: "hero-cutout-2x.webp"
+            base: "assets/images/hero/hero-eye-base.png",
+            irisLeft: "assets/images/hero/hero-iris-left.png",
+            irisRight: "assets/images/hero/hero-iris-right.png",
+            eyelidsClosed: "assets/images/hero/hero-eyelids-closed.png",
+            fallback: "assets/images/hero/hero-cutout.webp",
+            fallback2x: "assets/images/hero/hero-cutout-2x.webp"
         },
 
         // Exact landmarks from MediaPipe FaceLandmarker on 1024x1024 portrait

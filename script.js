@@ -509,17 +509,17 @@ function initVoicesSwitcher() {
         {
             quote: '"Sejal consistently demonstrates exceptional architectural clarity and problem-solving capability. Her 8.90 CGPA is backed by production-level rigor in every system she authors."',
             author: 'Prof. R. Sharma — Senior Faculty, Sardar Patel University',
-            avatar: '/new.jpeg'
+            avatar: 'assets/images/portrait/sejal-portrait.jpg'
         },
         {
             quote: '"During her engineering internship at Gokul Tech, Sejal showed the conviction of a senior engineer. She delivered performant REST APIs and dynamic React modules with remarkable autonomy."',
             author: 'Arun Kumar — Tech Lead, Gokul Tech Solutions',
-            avatar: '/new.jpeg'
+            avatar: 'assets/images/portrait/sejal-portrait.jpg'
         },
         {
             quote: '"Building full-stack products with Sejal means knowing the database and backend will never buckle. Her focus on real-time SLA telemetry, clean architecture, and UI fluidity makes collaborating inspiring."',
             author: 'Neha Patel — Full-Stack Engineering Partner',
-            avatar: '/new.jpeg'
+            avatar: 'assets/images/portrait/sejal-portrait.jpg'
         }
     ];
 

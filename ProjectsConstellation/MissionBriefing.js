@@ -400,7 +400,7 @@ export class MissionBriefing {
         this.panel.querySelector('#briefing-tagline').textContent = project.tagline;
 
         const imgEl = this.panel.querySelector('#briefing-img');
-        imgEl.src = project.image || 'blinkit-ops.jpg';
+        imgEl.src = project.image || 'assets/images/projects/blinkit-ops.jpg';
         imgEl.alt = `${project.title} screenshot`;
 
         const catTagEl = this.panel.querySelector('#briefing-category-tag');
