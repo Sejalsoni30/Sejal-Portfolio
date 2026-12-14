@@ -845,6 +845,42 @@ export class MissionBriefing {
             return;
         }
 
+        if (project.id === 'practo-tracker') {
+            container.innerHTML = `
+                <div class="sb-header">
+                    <span class="sb-title"><i class="fa-solid fa-stethoscope"></i> Practo Tracker — Clinic Priority Analyzer</span>
+                    <span class="sb-badge">SUPABASE • JWT</span>
+                </div>
+                <p class="sb-hint">Switch triage queues to inspect smart priority scoring &amp; recommended clinic actions:</p>
+                <div class="sb-pipeline">
+                    <button type="button" class="sb-pipe-step active" data-triage="followup">Urgent Follow-Ups</button>
+                    <button type="button" class="sb-pipe-step" data-triage="missed">Missed Appts</button>
+                    <button type="button" class="sb-pipe-step" data-triage="tickets">Tickets Queue</button>
+                </div>
+                <div class="sb-rows" id="sb-practo-out">
+                    <div class="sb-row"><span>Priority Flagged</span><span class="sb-tag-warn" id="sb-practo-flag">4 Overdue Post-Op Follow-Ups (Score 94)</span></div>
+                    <div class="sb-row"><span>Suggested Next Action</span><span class="sb-tag-ok" id="sb-practo-act">Send Priority Reschedule SMS • Assign Dr. Mehta</span></div>
+                </div>
+            `;
+            const views = {
+                followup: ['4 Overdue Post-Op Follow-Ups (Score 94)', 'Send Priority Reschedule SMS • Assign Dr. Mehta'],
+                missed: ['7 No-Show Appointments Flagged Today', 'Auto-Reopen Slots & Trigger 1-Tap Callback'],
+                tickets: ['2 Open Patient Feedback Tickets (High SLA)', 'Escalate to Front Desk Supervisor • Target <2h']
+            };
+            container.querySelectorAll('[data-triage]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    container.querySelectorAll('[data-triage]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const [flg, act] = views[btn.dataset.triage] || views.followup;
+                    const fEl = container.querySelector('#sb-practo-flag');
+                    const aEl = container.querySelector('#sb-practo-act');
+                    if (fEl) fEl.textContent = flg;
+                    if (aEl) aEl.textContent = act;
+                });
+            });
+            return;
+        }
+
         // Default interactive architecture telemetry walkthrough for any other project
         container.innerHTML = `
             <div class="sb-header">

@@ -395,7 +395,44 @@ export const PROJECTS = [
         },
         size: 'large',
         coords: { x: 0.48, y: 0.78 },
-        connections: ['blinkit-ops', 'shopsmart-ai', 'quizwar', 'united-coffee']
+        connections: ['blinkit-ops', 'shopsmart-ai', 'quizwar', 'united-coffee', 'practo-tracker']
+    },
+    {
+        id: 'practo-tracker',
+        title: 'Practo Tracker',
+        tagline: 'Clinic appointment & follow-up analyzer automating missed visit triage, tickets, and priority scoring.',
+        category: 'fullstack',
+        status: 'Live',
+        techStack: ['React.js', 'Node.js', 'Express.js', 'Supabase', 'PostgreSQL', 'JWT Auth'],
+        problem: 'Clinics struggle with missed patient appointments, overdue critical follow-ups, and untracked complaint tickets spread across manual logs.',
+        solution: 'Engineered Practo Tracker with React, Node.js, and Supabase PostgreSQL—automatically surfacing missed appointments, scoring urgent follow-ups, managing doctor/patient records, and suggesting next actions.',
+        impact: 'Centralizes daily clinic triage with role-secured JWT access, real-time analytics, complaint resolution workflows, and proactive follow-up alerts.',
+        liveUrl: 'https://practo-tracker.vercel.app/',
+        githubUrl: 'https://github.com/Sejalsoni30/Practo_Tracker',
+        image: 'assets/images/projects/practo-tracker.jpg',
+        handle: '@practo-tracker',
+        dateLabel: '2026',
+        popularity: 94.02,
+        tags: ['React', 'Node.js'],
+        headlineTop: 'Clinic triage,',
+        headlineAccent: 'scored & automated.',
+        badgeText: 'PRIORITY SCORING',
+        metrics: [
+            { label: 'TRIAGE ENGINE', value: 'Auto-Score', sub: 'urgent follow-up queue' },
+            { label: 'DATABASE', value: 'Supabase', sub: 'PostgreSQL + JWT Auth' },
+            { label: 'OPERATIONS', value: 'All-in-1', sub: 'appts · tickets · doctors' }
+        ],
+        benchmark: {
+            fromLabel: 'MANUAL LOGS',
+            nowLabel: 'SMART TRIAGE',
+            deltaLabel: 'Automated next-action cues',
+            fromPct: 22,
+            nowPct: 86,
+            ticks: ['Missed', 'Flagged', 'Scored', 'Assigned', 'Resolved']
+        },
+        size: 'large',
+        coords: { x: 0.34, y: 0.64 },
+        connections: ['blinkit-ops', 'celebrate-ai', 'digikhata']
     }
 ];
 
