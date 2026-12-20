@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient.js';
+import { supabase } from './utils/supabase/supabaseClient.js';
 import { ConstellationSection } from './ProjectsConstellation/ConstellationSection.js';
 import { HeroSection } from './HeroSection/HeroSection.js';
 

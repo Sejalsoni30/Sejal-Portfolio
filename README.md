@@ -6,7 +6,7 @@
 
 ### *Zero frameworks. 12 live systems. Interactive sandboxes built right into the browser.*
 
-[![Live Portfolio](https://img.shields.io/badge/Live%20Portfolio-sejal--portfolio--two.vercel.app-FF3B1F?style=for-the-badge&logo=vercel&logoColor=white)](https://sejal-portfolio-two.vercel.app)
+[![Live Portfolio](https://img.shields.io/badge/Live%20Portfolio-sejalsoni.xyz-FF3B1F?style=for-the-badge&logo=vercel&logoColor=white)](https://sejalsoni.xyz/)
 [![GitHub](https://img.shields.io/badge/GitHub-@Sejalsoni30-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Sejalsoni30)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Sejal%20Soni-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/sejal-soni-361897303)
 [![Email](https://img.shields.io/badge/Email-sejalsoni372@gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:sejalsoni372@gmail.com)
@@ -22,9 +22,9 @@
 
 <br />
 
-[**Explore Live Site ↗**](https://sejal-portfolio-two.vercel.app) &nbsp;•&nbsp;
-[**View Services**](https://sejal-portfolio-two.vercel.app/services.html) &nbsp;•&nbsp;
-[**Interactive Resume**](https://sejal-portfolio-two.vercel.app/resume.html) &nbsp;•&nbsp;
+[**Explore Live Site ↗**](https://sejalsoni.xyz/) &nbsp;•&nbsp;
+[**View Services**](https://sejalsoni.xyz/services) &nbsp;•&nbsp;
+[**Interactive Resume**](https://sejalsoni.xyz/resume) &nbsp;•&nbsp;
 [**Download PDF Resume**](assets/Sejal_Soni_Resume.pdf)
 
 </div>
@@ -41,7 +41,7 @@ Most developer portfolios are static scrolls. This one is engineered **from scra
 | 🌌 **Dual-Mode Ventures Explorer** | Switch seamlessly between a **Filterable Card Gallery** (by Category, Tech Stack, Popularity, or Recency) and an interactive **Celestial Star Map** powered by HTML5 Canvas ([`ConstellationCanvas.js`](ProjectsConstellation/ConstellationCanvas.js) + holographic radar [`ConstellationMiniMap.js`](ProjectsConstellation/ConstellationMiniMap.js)). |
 | 🧪 **12 In-Modal Live Sandboxes** | Every project opens a split-pane **Mission Briefing** ([`MissionBriefing.js`](ProjectsConstellation/MissionBriefing.js)) featuring an embedded interactive simulator—adjust What-If dark-store staffing sliders, test Hinglish/Hindi Khata parsing, switch Conformal UQ shift models, or run Pareto supplier splits without leaving the page. |
 | 🎞️ **5-Scene Featured Reel & Wall** | Includes a multi-scene showcase reel (`Intro → Feature → Metrics → Benchmark → 3D Wall`) and a 3-column infinite project thumbnail marquee inside `#contact`. |
-| 🌓 **Adaptive Surface & Multi-Page UX** | Dedicated [`about.html`](about.html), [`services.html`](services.html), and [`resume.html`](resume.html) routes with persistent Dark/Light theme switching, reveal animations, and live contact submission via [`supabaseClient.js`](supabaseClient.js). |
+| 🌓 **Adaptive Surface & Multi-Page UX** | Dedicated [`about.html`](about.html), [`services.html`](services.html), and [`resume.html`](resume.html) routes with persistent Dark/Light theme switching, reveal animations, and live contact submission via [`utils/supabase/supabaseClient.js`](utils/supabase/supabaseClient.js). |
 
 ---
 
@@ -167,24 +167,19 @@ Most developer portfolios are static scrolls. This one is engineered **from scra
 
 ```mermaid
 flowchart TB
-    Entry["index.html · App Shell"] --> Hero["HeroSection/
-    EyeTracker + Parallax Cutout"]
-    Entry --> Const["ProjectsConstellation/"]
-    Entry --> Contact["Contact Marquee + Supabase Client"]
+    Entry["index.html - App Shell"] --> Hero["HeroSection - EyeTracker & Parallax Cutout"]
+    Entry --> Const["ProjectsConstellation Engine"]
+    Entry --> Contact["Contact Marquee & Supabase Client"]
 
-    Const --> Data["projects.data.js
-    12 Project Telemetry Specs"]
-    Const --> Gallery["Gallery Mode + 5-Scene Reel
-    Category · Tag · Sort"]
-    Const --> Map["Star Map Mode
-    ConstellationCanvas + MiniMap"]
-    Const --> Modal["MissionBriefing Modal
-    12 Custom Interactive Sandboxes"]
+    Const --> Data["projects.data.js - 12 Project Telemetry Specs"]
+    Const --> Gallery["Gallery Mode - 5-Scene Reel & Filters"]
+    Const --> Map["Star Map Mode - ConstellationCanvas & MiniMap"]
+    Const --> Modal["MissionBriefing Modal - 12 Interactive Sandboxes"]
 
     Sub1["about.html"] --- Shared["style.css + script.js"]
-    Sub2["services.html · services.js"] --- Shared
-    Sub3["resume.html · resume-extra.css"] --- Shared
-    Contact --> DB[("supabase_schema.sql")]
+    Sub2["services.html + services.js"] --- Shared
+    Sub3["resume.html + resume-extra.css"] --- Shared
+    Contact --> DB[("utils/supabase/supabase_schema.sql")]
 ```
 
 ---
@@ -197,8 +192,16 @@ Sejal-Portfolio/
 ├── about.html                        # Story, milestones, and engineering ethos
 ├── services.html / services.css / .js # Freelance capabilities & Top 6 showcase
 ├── resume.html / resume-extra.css    # Interactive web CV + printable PDF trigger
+├── sitemap.html / sitemap.xml        # Clickable HTML sitemap & Google Search Console XML
+├── robots.txt / vercel.json          # Crawler directives, clean URLs & response headers
 ├── style.css / script.js             # Design tokens, dark/light themes, cursor & reveals
-├── supabaseClient.js / env.js        # Supabase client & schema helper (supabase_schema.sql)
+├── .env.example                      # Environment variable template (keep real .env untracked)
+├── LICENSE                           # MIT License (Sejal Soni, 2026)
+│
+├── utils/supabase/                   # Supabase client & database schema
+│   ├── supabaseClient.js
+│   ├── supabase_schema.sql
+│   └── client.ts
 │
 ├── HeroSection/                      # Interactive iris tracking & parallax portrait engine
 │   ├── HeroSection.js
@@ -217,6 +220,7 @@ Sejal-Portfolio/
 │
 └── assets/
     ├── Sejal_Soni_Resume.pdf         # Downloadable PDF resume
+    ├── icons/                        # Favicons, touch icons & site.webmanifest
     └── images/
         ├── hero/                     # Multi-layer cutout & optical iris textures
         ├── portrait/                 # Profile portrait (sejal-portrait.jpg)
@@ -240,7 +244,7 @@ cd Sejal-Portfolio
 npx serve .
 ```
 
-Optional: copy `.env.example` if configuring Supabase credentials for live contact form storage (`supabase_schema.sql`).
+Optional: copy `.env.example` if configuring Supabase credentials for live contact form storage (`utils/supabase/supabase_schema.sql`).
 
 ---
 
@@ -253,7 +257,7 @@ Optional: copy `.env.example` if configuring Supabase credentials for live conta
 | 📧 **Email** | [sejalsoni372@gmail.com](mailto:sejalsoni372@gmail.com) |
 | 💼 **LinkedIn** | [linkedin.com/in/sejal-soni-361897303](https://www.linkedin.com/in/sejal-soni-361897303) |
 | 🐙 **GitHub** | [github.com/Sejalsoni30](https://github.com/Sejalsoni30) |
-| 🌐 **Portfolio** | [sejal-portfolio-two.vercel.app](https://sejal-portfolio-two.vercel.app) |
+| 🌐 **Portfolio** | [sejalsoni.xyz](https://sejalsoni.xyz/) |
 
 <br />
 

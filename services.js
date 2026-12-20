@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient.js';
+import { supabase } from './utils/supabase/supabaseClient.js';
 
 /* ==========================================================================
    SERVICES & FREELANCING INTERACTIVE ENGINE — SEJAL SONI
