@@ -674,12 +674,29 @@ function initAvailabilityToast() {
     const toast = document.getElementById('pm-availability-toast');
     const closeBtn = document.getElementById('pm-toast-close');
     const ctaLink = document.getElementById('pm-toast-cta');
+    const hero = document.getElementById('hero');
     if (!toast) return;
 
     if (sessionStorage.getItem('pm-toast-dismissed') === '1') {
         toast.classList.add('is-dismissed');
         toast.setAttribute('aria-hidden', 'true');
         return;
+    }
+
+    // Keep the hero portrait and bottom scroll cue completely unobstructed;
+    // reveal the floating OPEN card once the visitor scrolls past the hero.
+    const syncHeroVisibility = () => {
+        if (toast.classList.contains('is-dismissed') || !hero) return;
+        const threshold = Math.max(220, hero.offsetHeight * 0.55);
+        const inHero = window.scrollY < threshold;
+        toast.classList.toggle('is-hero-hidden', inHero);
+        toast.setAttribute('aria-hidden', String(inHero));
+    };
+
+    if (hero) {
+        syncHeroVisibility();
+        window.addEventListener('scroll', syncHeroVisibility, { passive: true });
+        window.addEventListener('resize', syncHeroVisibility, { passive: true });
     }
 
     const dismiss = () => {

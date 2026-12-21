@@ -642,6 +642,8 @@ body.cyberpunk-mode .header-nav.scrolled {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
 }
 
 .nav-brand-pill {
@@ -652,6 +654,8 @@ body.cyberpunk-mode .header-nav.scrolled {
     border-radius: 9999px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+    white-space: nowrap;
     transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
@@ -691,7 +695,7 @@ body.cyberpunk-mode .header-nav.scrolled {
     display: flex;
     align-items: center;
     list-style: none;
-    gap: 2.25rem;
+    gap: clamp(0.85rem, 1.8vw, 2.25rem);
 }
 
 .nav-link {
@@ -703,6 +707,7 @@ body.cyberpunk-mode .header-nav.scrolled {
     color: var(--text-secondary);
     position: relative;
     padding: 4px 0;
+    white-space: nowrap;
     transition: color var(--transition-fast);
 }
 
@@ -729,6 +734,7 @@ body.cyberpunk-mode .header-nav.scrolled {
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-shrink: 0;
 }
 
 .nav-action-btn {
@@ -745,6 +751,8 @@ body.cyberpunk-mode .header-nav.scrolled {
     color: var(--text-primary);
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--border-subtle);
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all var(--transition-fast);
 }
 
@@ -764,6 +772,7 @@ body.cyberpunk-mode .header-nav.scrolled {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
+    flex-shrink: 0;
     transition: all var(--transition-fast);
 }
 
@@ -3066,7 +3075,8 @@ body.light-mode .developer-console-card {
     transition: opacity 0.28s ease-out, transform 0.28s ease-out;
 }
 
-.pm-floating-toast.is-dismissed {
+.pm-floating-toast.is-dismissed,
+.pm-floating-toast.is-hero-hidden {
     opacity: 0;
     transform: translateY(16px);
     pointer-events: none;
@@ -3414,6 +3424,44 @@ body.light-mode .developer-console-card {
 
     .hero-ctas-wrap {
         justify-content: center;
+    }
+}
+
+/* --- Compact Desktop / Tablet Landscape Navbar (901px - 1180px) --- */
+@media (min-width: 901px) and (max-width: 1180px) {
+    .nav-brand-pill {
+        gap: 8px;
+        padding: 5px 11px 5px 6px;
+    }
+
+    .nav-name {
+        font-size: 0.92rem;
+        letter-spacing: 0.07em;
+    }
+
+    .nav-list {
+        gap: 0.78rem;
+    }
+
+    .nav-link {
+        font-size: 0.68rem;
+        letter-spacing: 0.07em;
+    }
+
+    .nav-actions {
+        gap: 8px;
+    }
+
+    .nav-action-btn {
+        padding: 6px 11px;
+        font-size: 0.68rem;
+        letter-spacing: 0.06em;
+        gap: 6px;
+    }
+
+    .theme-toggle {
+        width: 32px;
+        height: 32px;
     }
 }
 
