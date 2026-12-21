@@ -36,8 +36,8 @@ export const HERO_CONFIG = {
     statChips: [
         {
             id: "projects",
-            label: "8+ Projects Shipped",
-            value: "8+",
+            label: "12+ Projects Shipped",
+            value: "12+",
             icon: "fa-rocket",
             position: "chip-top-left",
             tooltip: "Production-ready Web & AI Platforms"

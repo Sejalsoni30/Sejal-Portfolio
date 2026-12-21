@@ -102,7 +102,7 @@ export class ConstellationSection {
                         </div>
                         <div class="constellation-telemetry-badge">
                             <span class="pulse-beacon"></span>
-                            <span class="badge-text" id="ventures-active-count">08 SYSTEMS ACTIVE</span>
+                            <span class="badge-text" id="ventures-active-count">12 SYSTEMS ACTIVE</span>
                         </div>
                     </div>
                 </div>
@@ -115,22 +115,22 @@ export class ConstellationSection {
                             <button type="button" class="constellation-filter-pill active" data-filter="all" role="radio" aria-checked="true">
                                 <span class="filter-dot" style="background: #ff3b1f;"></span>
                                 <span class="filter-label">All</span>
-                                <span class="filter-count" data-cat-count="all">8</span>
+                                <span class="filter-count" data-cat-count="all">12</span>
                             </button>
                             <button type="button" class="constellation-filter-pill" data-filter="ai" role="radio" aria-checked="false">
                                 <span class="filter-dot" style="background: #00f0ff;"></span>
                                 <span class="filter-label">AI Systems</span>
-                                <span class="filter-count" data-cat-count="ai">3</span>
+                                <span class="filter-count" data-cat-count="ai">4</span>
                             </button>
                             <button type="button" class="constellation-filter-pill" data-filter="fullstack" role="radio" aria-checked="false">
                                 <span class="filter-dot" style="background: #ff3b1f;"></span>
                                 <span class="filter-label">Full Stack</span>
-                                <span class="filter-count" data-cat-count="fullstack">2</span>
+                                <span class="filter-count" data-cat-count="fullstack">3</span>
                             </button>
                             <button type="button" class="constellation-filter-pill" data-filter="ecommerce" role="radio" aria-checked="false">
                                 <span class="filter-dot" style="background: #10b981;"></span>
                                 <span class="filter-label">E-Commerce</span>
-                                <span class="filter-count" data-cat-count="ecommerce">1</span>
+                                <span class="filter-count" data-cat-count="ecommerce">2</span>
                             </button>
                             <button type="button" class="constellation-filter-pill" data-filter="research" role="radio" aria-checked="false">
                                 <span class="filter-dot" style="background: #c084fc;"></span>
@@ -140,7 +140,7 @@ export class ConstellationSection {
                             <button type="button" class="constellation-filter-pill" data-filter="spatial" role="radio" aria-checked="false">
                                 <span class="filter-dot" style="background: #f59e0b;"></span>
                                 <span class="filter-label">Spatial / XR</span>
-                                <span class="filter-count" data-cat-count="spatial">1</span>
+                                <span class="filter-count" data-cat-count="spatial">2</span>
                             </button>
                         </div>
 

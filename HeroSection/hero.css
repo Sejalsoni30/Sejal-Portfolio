@@ -445,7 +445,7 @@ body.light-mode .hero-stat-chip {
 }
 
 /* Specific Placements: Outside the face, at shoulder & chest level */
-/* 1. "8+ Projects Shipped": Left of shoulder/chest level (Y ~50%, X outside left) */
+/* 1. "12+ Projects Shipped": Left of shoulder/chest level (Y ~50%, X outside left) */
 .chip-top-left {
     top: 50%;
     left: -8%;

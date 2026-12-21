@@ -64,22 +64,34 @@ function initLoader() {
     const loaderStatus = document.getElementById('loader-status-text');
     const loaderPhase = document.getElementById('loader-phase');
 
-    // If direct hash navigation or ?preview= parameter, bypass preloader instantly
+    // Show the cinematic intro only on initial website open per browser session.
+    // Skip instantly on internal page navigation, deep-links, or ?preview= params.
+    // Use ?loader=1 to force-replay the intro.
     const urlParams = new URLSearchParams(window.location.search);
-    if (window.location.hash || urlParams.get('preview')) {
+    const forceLoader = urlParams.get('loader') === '1';
+    let alreadySeen = false;
+    try {
+        alreadySeen = sessionStorage.getItem('sejal-intro-seen') === '1';
+    } catch (e) {}
+
+    if (!forceLoader && (alreadySeen || window.location.hash || urlParams.get('preview'))) {
         loader.style.display = 'none';
         document.body.style.overflowY = 'auto';
         return;
     }
 
+    try {
+        sessionStorage.setItem('sejal-intro-seen', '1');
+    } catch (e) {}
+
     document.body.style.overflow = 'hidden';
 
     const bootSteps = [
-        { threshold: 0, text: 'INITIALIZING MERN ARCHITECTURE...', phase: 'BOOTING' },
-        { threshold: 24, text: 'SYNCHRONIZING MONGODB CLUSTERS...', phase: 'SYNCING' },
-        { threshold: 52, text: 'CALIBRATING NEURAL REST APIS...', phase: 'CALIBRATING' },
-        { threshold: 76, text: 'OPTIMIZING PRODUCTION SHADERS...', phase: 'OPTIMIZING' },
-        { threshold: 94, text: 'SYSTEM READY. LAUNCHING PORTFOLIO.', phase: 'ONLINE' }
+        { threshold: 0, text: '01 // MOUNTING OPTICAL HERO...', phase: 'BOOTING' },
+        { threshold: 26, text: '02 // MAPPING 12 LIVE SYSTEMS...', phase: 'MAPPING' },
+        { threshold: 56, text: '03 // SYNCING INTERACTIVE SANDBOXES...', phase: 'SYNCING' },
+        { threshold: 82, text: '04 // CALIBRATING SHADERS & MOTION...', phase: 'TUNING' },
+        { threshold: 96, text: 'READY. ENTERING SEJALSONI.XYZ', phase: 'ONLINE' }
     ];
 
     let currentStepIdx = -1;

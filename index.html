@@ -41,6 +41,19 @@
         integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
 
+    <!-- Skip preloader before paint if already seen this session (or deep-linking) -->
+    <script>
+        (function () {
+            try {
+                var p = new URLSearchParams(window.location.search);
+                if (p.get('loader') === '1') return;
+                if (sessionStorage.getItem('sejal-intro-seen') === '1' || window.location.hash || p.get('preview')) {
+                    document.documentElement.classList.add('skip-loader');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
     <!-- Core Stylesheet -->
     <link rel="stylesheet" href="style.css">
 
@@ -73,6 +86,12 @@
 
         <!-- Ambient Cyber Background Grid & Pulse -->
         <div class="loader-ambient-grid"></div>
+        <div class="loader-corner-frame" aria-hidden="true">
+            <span class="lc-corner lc-tl"></span>
+            <span class="lc-corner lc-tr"></span>
+            <span class="lc-corner lc-bl"></span>
+            <span class="lc-corner lc-br"></span>
+        </div>
 
         <!-- HUD Interface -->
         <div class="loader-hud">
@@ -80,7 +99,7 @@
             <div class="loader-hud-top">
                 <div class="hud-status">
                     <span class="hud-dot"></span>
-                    <span class="hud-mono">SYS.BOOT <span class="hud-sub-hide">// KERNEL V4.2</span></span>
+                    <span class="hud-mono">SYS.BOOT <span class="hud-sub-hide">// PORTFOLIO V4.2</span></span>
                 </div>
                 <div class="hud-brand">
                     <span class="hud-monogram">SS</span>
@@ -91,8 +110,14 @@
                 </div>
             </div>
 
-            <!-- Central Stage: Giant Numeric Counter & High-Tech Track -->
+            <!-- Central Stage: Orbital Emblem + Giant Numeric Counter & High-Tech Track -->
             <div class="loader-center-stage">
+                <div class="loader-orbit-mark" aria-hidden="true">
+                    <span class="orbit-ring orbit-ring-outer"></span>
+                    <span class="orbit-ring orbit-ring-inner"></span>
+                    <span class="orbit-core">SS</span>
+                </div>
+
                 <div class="loader-counter-wrap">
                     <span id="loader-percent" class="loader-giant-number">000</span>
                     <span class="loader-counter-unit">%</span>
@@ -105,7 +130,13 @@
 
                 <div class="loader-telemetry">
                     <span class="hazard-badge-sm">//////</span>
-                    <span id="loader-status-text" class="loader-telemetry-msg">INITIALIZING MERN ARCHITECTURE...</span>
+                    <span id="loader-status-text" class="loader-telemetry-msg">MOUNTING OPTICAL HERO...</span>
+                </div>
+
+                <div class="loader-mini-pills" aria-hidden="true">
+                    <span>12 LIVE SYSTEMS</span>
+                    <span>INTERACTIVE SANDBOXES</span>
+                    <span>FULL-STACK &middot; AI</span>
                 </div>
             </div>
 
@@ -240,7 +271,7 @@
                         <!-- Floating Interactive Stat Chips (Positioned relative to portrait wrapper) -->
                         <div class="hero-stat-chip chip-top-left" title="Production-ready Web &amp; AI Platforms">
                             <i class="fa-solid fa-rocket chip-icon"></i>
-                            <span class="chip-text">8+ Projects Shipped</span>
+                            <span class="chip-text">12+ Projects Shipped</span>
                         </div>
                         <div class="hero-stat-chip chip-bottom-left" title="React, Node, Mongo, Gemini AI">
                             <i class="fa-solid fa-brain chip-icon"></i>
@@ -532,7 +563,7 @@
                     </div>
 
                     <div class="metric-box">
-                        <span class="metric-val">06<span class="metric-accent">+</span></span>
+                        <span class="metric-val">12<span class="metric-accent">+</span></span>
                         <span class="metric-label">CORE VENTURES</span>
                     </div>
 
