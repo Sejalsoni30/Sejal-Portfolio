@@ -821,7 +821,7 @@ function loadSimulation(title, container, urlSpan, descSpan) {
             }, 900);
         });
     } else {
-        urlSpan.textContent = 'https://sandbox.sejal.dev/preview';
+        urlSpan.textContent = 'https://sejalsoni.xyz/#ventures';
         descSpan.textContent = 'High-fidelity component sandbox preview.';
         container.innerHTML = `
             <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
