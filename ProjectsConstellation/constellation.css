@@ -6,28 +6,19 @@
 /* --- Constellation Section Outer Wrapper --- */
 .constellation-section {
     position: relative;
-    padding: clamp(56px, 6vw, 84px) 0;
+    padding: clamp(80px, 10vw, 130px) 0;
     scroll-margin-top: 84px;
     background: var(--bg-primary);
     overflow: hidden;
     isolation: isolate;
 }
 
-.constellation-section > .container {
-    max-width: 900px;
-}
-
 .constellation-section .section-head-split {
-    margin-bottom: 1.15rem;
-    padding-bottom: 0.9rem;
-    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    gap: 1.5rem;
     align-items: flex-end;
     flex-wrap: wrap;
-}
-
-.constellation-section .cinematic-section-title {
-    font-size: clamp(1.9rem, 3.6vw, 2.75rem);
-    margin-bottom: 0.45rem;
 }
 
 /* Cosmic Ambient Background Glows */
@@ -58,14 +49,14 @@
 .constellation-header-container {
     position: relative;
     z-index: 2;
-    margin-bottom: 1.15rem;
+    margin-bottom: 1.75rem;
 }
 
 .constellation-subtitle {
-    margin-top: 0.5rem;
-    max-width: 640px;
-    font-size: 0.94rem;
-    line-height: 1.55;
+    margin-top: 0.75rem;
+    max-width: 720px;
+    font-size: 1.04rem;
+    line-height: 1.62;
     color: var(--text-secondary);
 }
 
@@ -113,16 +104,16 @@
 .constellation-filter-pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 4px 8px;
+    gap: 8px;
+    padding: 7px 15px;
     border-radius: 9999px;
     background: rgba(255, 255, 255, 0.035);
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
     font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
     cursor: pointer;
     transition: all var(--transition-fast);
     user-select: none;
@@ -154,11 +145,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 15px;
-    height: 15px;
+    width: 19px;
+    height: 19px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.08);
-    font-size: 0.58rem;
+    font-size: 0.68rem;
     color: inherit;
     margin-left: 2px;
 }
@@ -1385,10 +1376,10 @@ body.light-mode .matrix-text {
 .pm-filter-shell {
     display: flex;
     flex-direction: column;
-    gap: 9px;
-    margin-top: 1.15rem;
-    padding: 10px 12px;
-    border-radius: 14px;
+    gap: 12px;
+    margin-top: 1.5rem;
+    padding: 14px 18px;
+    border-radius: 16px;
     background: rgba(255, 255, 255, 0.028);
     border: 1px solid var(--border-subtle);
 }
@@ -1397,24 +1388,24 @@ body.light-mode .matrix-text {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 14px;
     flex-wrap: wrap;
 }
 
 .pm-filter-group {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
     flex-wrap: wrap;
     min-width: 0;
 }
 
 .pm-filter-prefix {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.74rem;
     font-weight: 600;
     color: var(--text-muted);
-    margin-right: 2px;
+    margin-right: 4px;
     white-space: nowrap;
 }
 
@@ -1428,7 +1419,7 @@ body.light-mode .matrix-text {
 .pm-toolbar-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-shrink: 0;
 }
 
@@ -1439,14 +1430,14 @@ body.light-mode .matrix-text {
 .pm-sort-trigger {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 4px 9px;
+    gap: 7px;
+    padding: 7px 14px;
     border-radius: 9999px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
     font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-size: 0.74rem;
     font-weight: 500;
     cursor: pointer;
     transition: all 0.18s var(--ease-out-expo);
@@ -1528,8 +1519,8 @@ body.light-mode .matrix-text {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding-top: 9px;
+    gap: 12px;
+    padding-top: 11px;
     border-top: 1px solid var(--border-subtle);
     flex-wrap: wrap;
 }
@@ -1537,7 +1528,7 @@ body.light-mode .matrix-text {
 .pm-tags-track {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 7px;
     flex-wrap: wrap;
     min-width: 0;
 }
@@ -1545,14 +1536,14 @@ body.light-mode .matrix-text {
 .pm-tag-pill {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
+    gap: 6px;
+    padding: 5px 12px;
     border-radius: 9999px;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
     font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-size: 0.72rem;
     cursor: pointer;
     transition: all 0.18s var(--ease-out-expo);
     white-space: nowrap;
@@ -1571,14 +1562,14 @@ body.light-mode .matrix-text {
 }
 
 .pm-tag-count {
-    font-size: 0.6rem;
+    font-size: 0.66rem;
     opacity: 0.72;
 }
 
 .pm-search-group {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     margin-left: auto;
     flex-shrink: 0;
 }
@@ -1587,8 +1578,8 @@ body.light-mode .matrix-text {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
+    gap: 8px;
+    padding: 5px 12px;
     border-radius: 9999px;
     background: rgba(255, 255, 255, 0.035);
     border: 1px solid var(--border-subtle);
@@ -1601,17 +1592,17 @@ body.light-mode .matrix-text {
 }
 
 .pm-search-box > i {
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     color: var(--text-muted);
 }
 
 .pm-search-input {
-    width: 112px;
+    width: 175px;
     border: none;
     background: transparent;
     color: var(--text-primary);
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.74rem;
     outline: none;
 }
 
@@ -1656,25 +1647,25 @@ body.light-mode .matrix-text {
 }
 
 /* ==============================================================================
-   FEATURED SPOTLIGHT DECK & COMPACT 3/2/1 SHOWCASE GRID
+   FEATURED SPOTLIGHT DECK & FULL-SCALE 3/2/1 SHOWCASE GRID
    ============================================================================== */
 .pm-gallery-wrap {
     position: relative;
     z-index: 2;
-    margin-top: 1rem;
+    margin-top: 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 26px;
 }
 
 .pm-spotlight-stage {
     position: relative;
-    border-radius: 16px;
+    border-radius: 20px;
     background: var(--bg-card);
     border: 1px solid var(--border-medium);
-    padding: 14px;
+    padding: 22px;
     overflow: hidden;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
     transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
@@ -1691,8 +1682,8 @@ body.light-mode .matrix-text {
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: 348px minmax(0, 1fr);
-    gap: 16px;
+    grid-template-columns: minmax(430px, 500px) minmax(0, 1fr);
+    gap: 26px;
     align-items: stretch;
 }
 
@@ -1899,12 +1890,12 @@ body.light-mode .matrix-text {
 
 .pm-spot-headline {
     font-family: var(--font-heading);
-    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    font-size: clamp(1.4rem, 2.3vw, 1.9rem);
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.02em;
     color: var(--text-primary);
-    margin: 0 0 4px;
+    margin: 0 0 6px;
 }
 
 .pm-spot-accent {
@@ -1912,8 +1903,8 @@ body.light-mode .matrix-text {
 }
 
 .pm-spot-desc {
-    font-size: 0.78rem;
-    line-height: 1.45;
+    font-size: 0.9rem;
+    line-height: 1.5;
     color: var(--text-secondary);
     margin: 0;
     display: -webkit-box;
@@ -1925,23 +1916,23 @@ body.light-mode .matrix-text {
 .pm-spot-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: 12px;
 }
 
 .pm-spot-metric {
-    padding: 7px 9px;
-    border-radius: 9px;
+    padding: 10px 12px;
+    border-radius: 10px;
     background: rgba(255, 255, 255, 0.035);
     border: 1px solid var(--border-subtle);
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 2px;
     min-width: 0;
 }
 
 .pm-sm-val {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.94rem;
     font-weight: 700;
     color: var(--text-primary);
     white-space: nowrap;
@@ -1951,7 +1942,7 @@ body.light-mode .matrix-text {
 
 .pm-sm-lbl {
     font-family: var(--font-mono);
-    font-size: 0.56rem;
+    font-size: 0.62rem;
     letter-spacing: 0.06em;
     color: var(--text-muted);
     white-space: nowrap;
@@ -1962,16 +1953,16 @@ body.light-mode .matrix-text {
 .pm-spot-bench {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
 }
 
 .pm-sb-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: 0.68rem;
     color: var(--text-muted);
 }
 
@@ -1983,7 +1974,7 @@ body.light-mode .matrix-text {
 
 .pm-sb-track {
     position: relative;
-    height: 4px;
+    height: 5px;
     border-radius: 9999px;
     background: rgba(255, 255, 255, 0.08);
     overflow: hidden;
@@ -2000,18 +1991,18 @@ body.light-mode .matrix-text {
 .pm-spot-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
 }
 
 .pm-spot-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 8px;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 9px;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -2083,11 +2074,11 @@ body.light-mode .matrix-text {
     background: var(--accent-ember);
 }
 
-/* Compact Showcase Grid (3 desktop, 2 tablet, 1 mobile, capped ~900px) */
+/* Full-Scale Showcase Grid (3 desktop, 2 tablet, 1 mobile across 1320px) */
 .pm-gallery-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    gap: 22px;
 }
 
 .pm-empty-state {
@@ -2123,7 +2114,7 @@ body.light-mode .matrix-text {
 .pm-gallery-card {
     display: flex;
     flex-direction: column;
-    border-radius: 12px;
+    border-radius: 16px;
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
     overflow: hidden;
@@ -2135,7 +2126,7 @@ body.light-mode .matrix-text {
 .pm-gallery-card:focus-within {
     border-color: var(--card-accent, var(--accent-ember-border));
     transform: translateY(-4px);
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.34);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.36);
 }
 
 .pm-card-media {
@@ -2145,7 +2136,7 @@ body.light-mode .matrix-text {
     justify-content: center;
     width: 100%;
     aspect-ratio: 16 / 9;
-    padding: 6px;
+    padding: 8px;
     margin: 0;
     border: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -2191,14 +2182,14 @@ body.light-mode .matrix-text {
 .pm-media-live-pill {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 7px;
+    gap: 5px;
+    padding: 3px 9px;
     border-radius: 9999px;
     background: rgba(10, 11, 16, 0.84);
     backdrop-filter: blur(6px);
     border: 1px solid rgba(255, 255, 255, 0.14);
     font-family: var(--font-mono);
-    font-size: 0.56rem;
+    font-size: 0.62rem;
     font-weight: 700;
     letter-spacing: 0.05em;
     color: #f4f4f5;
@@ -2214,21 +2205,21 @@ body.light-mode .matrix-text {
 
 .pm-media-hover-cta {
     position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: 9px;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
     z-index: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border-radius: 7px;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 8px;
     background: rgba(10, 11, 16, 0.9);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.16);
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     font-weight: 600;
     color: #ffffff;
     opacity: 0;
@@ -2244,10 +2235,10 @@ body.light-mode .matrix-text {
 }
 
 .pm-card-body {
-    padding: 10px 12px 8px;
+    padding: 15px 18px 12px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 8px;
     flex: 1;
     min-width: 0;
 }
@@ -2256,15 +2247,15 @@ body.light-mode .matrix-text {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 8px;
 }
 
 .pm-card-cat {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     font-family: var(--font-mono);
-    font-size: 0.58rem;
+    font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -2272,8 +2263,8 @@ body.light-mode .matrix-text {
 }
 
 .pm-cat-dot {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--card-accent, var(--accent-ember));
     flex-shrink: 0;
@@ -2281,13 +2272,13 @@ body.light-mode .matrix-text {
 
 .pm-card-year {
     font-family: var(--font-mono);
-    font-size: 0.6rem;
+    font-size: 0.66rem;
     color: var(--text-muted);
 }
 
 .pm-card-title {
     font-family: var(--font-heading);
-    font-size: 0.92rem;
+    font-size: 1.12rem;
     font-weight: 700;
     line-height: 1.25;
     color: var(--text-primary);
@@ -2299,29 +2290,30 @@ body.light-mode .matrix-text {
 
 .pm-card-tagline {
     font-family: var(--font-body);
-    font-size: 0.75rem;
-    line-height: 1.35;
+    font-size: 0.85rem;
+    line-height: 1.48;
     color: var(--text-secondary);
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
     margin: 0;
 }
 
 .pm-card-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 6px;
     margin-top: 2px;
 }
 
 .pm-card-tag {
     font-family: var(--font-mono);
-    font-size: 0.57rem;
+    font-size: 0.68rem;
     font-weight: 500;
     line-height: 1.2;
-    padding: 2px 5px;
-    border-radius: 6px;
+    padding: 3px 9px;
+    border-radius: 7px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
@@ -2329,15 +2321,15 @@ body.light-mode .matrix-text {
 }
 
 .pm-card-footer {
-    padding: 0 12px 10px;
+    padding: 0 18px 16px;
     margin-top: auto;
 }
 
 .pm-card-links {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding-top: 8px;
+    gap: 8px;
+    padding-top: 12px;
     border-top: 1px solid var(--border-subtle);
 }
 
@@ -2345,11 +2337,11 @@ body.light-mode .matrix-text {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 5px 9px;
-    border-radius: 7px;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.74rem;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -3003,8 +2995,17 @@ body.light-mode .matrix-text {
     color: #ffffff;
 }
 
-/* Responsive Gallery & Modal (3 cols desktop >900px, 2 tablet <=900px, 1 mobile <=580px) */
+/* Responsive Gallery & Modal (3 cols desktop >1024px, 2 tablet <=1024px, 1 mobile <=640px) */
 @media (max-width: 1024px) {
+    .pm-spot-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .pm-gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
     .mission-briefing-panel.pm-split-modal {
         grid-template-columns: 1fr;
         height: min(90vh, 880px);
@@ -3014,17 +3015,6 @@ body.light-mode .matrix-text {
     .pm-modal-sidebar {
         border-left: none;
         border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-}
-
-@media (max-width: 900px) {
-    .pm-spot-shell {
-        grid-template-columns: 1fr;
-    }
-
-    .pm-gallery-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
     }
 }
 
@@ -3048,6 +3038,15 @@ body.light-mode .matrix-text {
 }
 
 @media (max-width: 640px) {
+    .pm-gallery-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .pm-spot-metrics {
+        grid-template-columns: 1fr;
+    }
+
     .mission-briefing-panel.pm-split-modal {
         width: 100vw;
         height: 92vh;
@@ -3060,17 +3059,6 @@ body.light-mode .matrix-text {
 
     .mission-briefing-panel.pm-split-modal.open {
         transform: translateY(0);
-    }
-}
-
-@media (max-width: 580px) {
-    .pm-gallery-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    .pm-spot-metrics {
-        grid-template-columns: 1fr;
     }
 }
 

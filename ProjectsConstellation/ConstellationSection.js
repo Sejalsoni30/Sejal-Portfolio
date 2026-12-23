@@ -679,7 +679,7 @@ export class ConstellationSection {
         grid.innerHTML = items.map((project) => {
             const catConfig = CATEGORY_CONFIG[project.category] || CATEGORY_CONFIG.all;
             const tags = (project.techStack || []).slice(0, 3);
-            const summary = project.shortTagline || project.tagline;
+            const summary = project.tagline || project.shortTagline;
 
             const liveLink = project.liveUrl
                 ? `<a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer" class="pm-card-link pm-link-live" aria-label="Open ${project.title} live demo">
