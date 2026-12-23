@@ -3,9 +3,9 @@
  * PROJECT CONSTELLATION & GALLERY — MAIN SECTION CONTROLLER
  * ==============================================================================
  * Orchestrates:
- *  - Dual View Mode: Prompt Motion-inspired Interactive Gallery Grid & Celestial Star Map
- *  - Cross-filtering Category Pills + Tech Stack "Contains" Tag Pills with live counts
- *  - Interactive Sort Combobox (Popular / Recent) & Pause Previews Toggle
+ *  - Interactive Featured Spotlight Deck (live metrics, benchmark meter, sandbox jump)
+ *  - Dual View Mode: Compact 3/2/1 Showcase Grid & Celestial Star Map
+ *  - Cross-filtering Category Pills, Tech Stack Chips, Live Search & Sort Combobox
  *  - High-precision Canvas engine (starfield, lines, pulses, magnetic physics)
  *  - Holographic Radar Mini-Map & Mobile Star Trail
  *  - Split-Pane Case Study & Live Sandbox Modal (with Prev/Next navigation)
@@ -19,14 +19,7 @@ import { ConstellationMiniMap } from './ConstellationMiniMap.js';
 import { MissionBriefing } from './MissionBriefing.js';
 
 const STACK_TAGS = ['React', 'Node.js', 'TypeScript', 'Python', 'MongoDB', 'AI / LLM', 'Canvas / WebXR'];
-
-const REEL_SCENES = [
-    { id: 'intro', label: 'INTRO' },
-    { id: 'feature', label: 'FEATURE' },
-    { id: 'metrics', label: 'METRICS' },
-    { id: 'benchmark', label: 'BENCHMARK' },
-    { id: 'wall', label: '3D WALL' }
-];
+const SPOTLIGHT_INTERVAL_MS = 6500;
 
 export class ConstellationSection {
     constructor(sectionElement) {
@@ -35,17 +28,16 @@ export class ConstellationSection {
         this.viewMode = 'gallery'; // 'gallery' | 'constellation'
         this.activeCategory = 'all';
         this.activeTag = null;
+        this.searchQuery = '';
         this.sortBy = 'popular'; // 'popular' | 'recent'
-        this.previewsPaused = false;
         this.activeProjectId = null;
         this.hoveredProjectId = null;
 
-        // Interactive Reel Stage state (demo.mp4 inspired)
-        this.reelProjectIdx = 0;
-        this.reelSceneIdx = 1; // Start on the signature 2-col Feature scene
-        this.reelPaused = false;
-        this.reelTimer = null;
-        this.reelFeatureCardIdx = 0;
+        this.spotlightId = this.projects[0]?.id || null;
+        this.spotlightPaused = typeof window !== 'undefined'
+            && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        this.spotlightHovered = false;
+        this.spotlightTimer = null;
 
         this.boundDocClick = (e) => {
             const sortWrap = this.section.querySelector('#pm-sort-wrap');
@@ -60,12 +52,13 @@ export class ConstellationSection {
     init() {
         this.buildSectionSkeleton();
         this.initEngines();
-        // Remove interactive showcase reel autoplay dependency in compact grid mode
         this.bindToolbarEvents();
         this.bindMobileStarTrail();
         this.renderGallery();
+        this.renderSpotlight();
         this.updateFilterCounts();
         this.applyViewMode();
+        this.startSpotlightAutoplay();
         document.addEventListener('click', this.boundDocClick);
     }
 
@@ -77,39 +70,38 @@ export class ConstellationSection {
 
             <div class="container constellation-header-container">
                 <div class="section-head-split">
-                    <div>
+                    <div class="section-head-copy">
                         <div class="eyebrow-badge">
                             <span class="eyebrow-dot">•</span>
                             <span>SELECTED VENTURES</span>
                         </div>
                         <h2 class="cinematic-section-title">THE WORK THAT SHAPES TOMORROW.</h2>
                         <p class="constellation-subtitle">
-                            Explore live full-stack architectures, AI engines, and interactive sandboxes. Filter by stack, inspect live demos, or switch to the celestial star map.
+                            Explore live full-stack architectures, AI engines, and interactive sandboxes. Click any preview to inspect architecture notes or jump straight into its live sandbox.
                         </p>
                     </div>
                     <div class="ventures-header-controls">
                         <div class="ventures-view-switcher" role="tablist" aria-label="Ventures Display Mode">
                             <button type="button" class="view-switch-btn active" data-view-mode="gallery" role="tab" aria-selected="true">
-                                <i class="fa-solid fa-grip"></i>
-                                <span>Gallery</span>
+                                <i class="fa-solid fa-grip" aria-hidden="true"></i>
+                                <span>Showcase</span>
                             </button>
                             <button type="button" class="view-switch-btn" data-view-mode="constellation" role="tab" aria-selected="false">
-                                <i class="fa-solid fa-diagram-project"></i>
+                                <i class="fa-solid fa-diagram-project" aria-hidden="true"></i>
                                 <span>Star Map</span>
                             </button>
                         </div>
                         <div class="constellation-telemetry-badge">
-                            <span class="pulse-beacon"></span>
+                            <span class="pulse-beacon" aria-hidden="true"></span>
                             <span class="badge-text" id="ventures-active-count">12 SYSTEMS ACTIVE</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Prompt Motion-Style Dual Filter, Tag & Sort Bar -->
+                <!-- Streamlined 2-Row Command Deck -->
                 <div class="pm-filter-shell" id="pm-filter-shell">
                     <div class="pm-filter-row-top">
                         <div class="pm-filter-group" role="radiogroup" aria-label="Filter by Category">
-                            <span class="pm-filter-prefix">Filter:</span>
                             <button type="button" class="constellation-filter-pill active" data-filter="all" role="radio" aria-checked="true">
                                 <span class="filter-dot" style="background: #ff3b1f;"></span>
                                 <span class="filter-label">All</span>
@@ -147,30 +139,25 @@ export class ConstellationSection {
                                 <button type="button" class="pm-sort-trigger" id="pm-sort-trigger" role="combobox" aria-expanded="false" aria-controls="pm-sort-menu">
                                     <span class="pm-sort-prefix">Sort</span>
                                     <span class="pm-sort-val" id="pm-sort-val">Popular</span>
-                                    <i class="fa-solid fa-chevron-down"></i>
+                                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                                 </button>
                                 <div class="pm-sort-menu" id="pm-sort-menu" role="listbox" aria-label="Sort projects">
                                     <button type="button" class="pm-sort-option active" role="option" aria-selected="true" data-sort="popular">
                                         <span>Popular</span>
-                                        <i class="fa-solid fa-check"></i>
+                                        <i class="fa-solid fa-check" aria-hidden="true"></i>
                                     </button>
                                     <button type="button" class="pm-sort-option" role="option" aria-selected="false" data-sort="recent">
                                         <span>Recent</span>
-                                        <i class="fa-solid fa-check"></i>
+                                        <i class="fa-solid fa-check" aria-hidden="true"></i>
                                     </button>
                                 </div>
                             </div>
-
-                            <button type="button" class="pm-pause-btn" id="pm-pause-previews-btn" aria-pressed="false" title="Pause card hover/ambient previews">
-                                <i class="fa-solid fa-pause"></i>
-                                <span>Pause previews</span>
-                            </button>
                         </div>
                     </div>
 
-                    <div class="pm-filter-row-tags" role="radiogroup" aria-label="Contains technology tag">
-                        <span class="pm-filter-prefix">Contains:</span>
-                        <div class="pm-tags-track" id="pm-tags-track">
+                    <div class="pm-filter-row-tags">
+                        <div class="pm-tags-track" id="pm-tags-track" role="radiogroup" aria-label="Contains technology tag">
+                            <span class="pm-filter-prefix">Stack:</span>
                             ${STACK_TAGS.map(tag => `
                                 <button type="button" class="pm-tag-pill" data-tag="${tag}" role="radio" aria-checked="false">
                                     <span class="pm-tag-label">${tag}</span>
@@ -178,12 +165,27 @@ export class ConstellationSection {
                                 </button>
                             `).join('')}
                         </div>
+
+                        <div class="pm-search-group">
+                            <label class="pm-search-box" aria-label="Search projects">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                <input type="search" id="pm-search-input" class="pm-search-input" placeholder="Search systems..." autocomplete="off">
+                                <button type="button" id="pm-search-clear" class="pm-search-clear is-hidden" aria-label="Clear search">
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                </button>
+                            </label>
+                            <button type="button" id="pm-reset-all-btn" class="pm-reset-btn is-hidden">
+                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                                <span>Reset</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Compact Gallery Grid View -->
+            <!-- Interactive Showcase View: Featured Spotlight Deck + Compact 3/2/1 Grid -->
             <div class="container pm-gallery-wrap" id="pm-gallery-wrap">
+                <div class="pm-spotlight-stage" id="pm-spotlight-stage" aria-label="Featured Venture Spotlight"></div>
                 <div class="pm-gallery-grid" id="pm-gallery-grid"></div>
             </div>
 
@@ -193,7 +195,6 @@ export class ConstellationSection {
                 <div class="constellation-nodes-layer" id="constellation-nodes-layer"></div>
                 <div class="constellation-minimap-container" id="constellation-minimap-container"></div>
 
-                <!-- Navigation Controls Help Hint -->
                 <div class="constellation-hint-bar" aria-hidden="true">
                     <span><i class="fa-solid fa-arrows-to-dot"></i> Hover to inspect</span>
                     <span><i class="fa-solid fa-crosshairs"></i> Click orb to zoom &amp; open briefing</span>
@@ -253,7 +254,7 @@ export class ConstellationSection {
     }
 
     bindToolbarEvents() {
-        // 1. View switcher (Gallery vs Star Map)
+        // 1. View switcher (Showcase vs Star Map)
         const viewBtns = this.section.querySelectorAll('[data-view-mode]');
         viewBtns.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -275,18 +276,11 @@ export class ConstellationSection {
             pill.addEventListener('click', () => {
                 if (pill.disabled) return;
                 const clicked = pill.getAttribute('data-filter') || 'all';
-                // Clicking an active non-'all' pill toggles back to 'all' (Prompt Motion pattern)
                 this.activeCategory = (this.activeCategory === clicked && clicked !== 'all') ? 'all' : clicked;
 
-                catPills.forEach(p => {
-                    const active = p.getAttribute('data-filter') === this.activeCategory;
-                    p.classList.toggle('active', active);
-                    p.setAttribute('aria-checked', String(active));
-                });
-
+                this.syncFilterPillUI();
                 this.filterMobileTrail(this.activeCategory);
-                this.renderGallery();
-                this.updateFilterCounts();
+                this.refreshShowcase();
             });
         });
 
@@ -298,18 +292,31 @@ export class ConstellationSection {
                 const clickedTag = pill.dataset.tag;
                 this.activeTag = (this.activeTag === clickedTag) ? null : clickedTag;
 
-                tagPills.forEach(p => {
-                    const active = p.dataset.tag === this.activeTag;
-                    p.classList.toggle('active', active);
-                    p.setAttribute('aria-checked', String(active));
-                });
-
-                this.renderGallery();
-                this.updateFilterCounts();
+                this.syncFilterPillUI();
+                this.refreshShowcase();
             });
         });
 
-        // 4. Sort Combobox
+        // 4. Live Search + Clear + Reset All
+        const searchInput = this.section.querySelector('#pm-search-input');
+        const searchClear = this.section.querySelector('#pm-search-clear');
+        const resetBtn = this.section.querySelector('#pm-reset-all-btn');
+
+        searchInput?.addEventListener('input', () => {
+            this.searchQuery = searchInput.value.trim().toLowerCase();
+            this.refreshShowcase();
+        });
+
+        searchClear?.addEventListener('click', () => {
+            this.searchQuery = '';
+            if (searchInput) searchInput.value = '';
+            searchInput?.focus();
+            this.refreshShowcase();
+        });
+
+        resetBtn?.addEventListener('click', () => this.resetAllFilters());
+
+        // 5. Sort Combobox
         const sortTrigger = this.section.querySelector('#pm-sort-trigger');
         const sortMenu = this.section.querySelector('#pm-sort-menu');
         const sortValEl = this.section.querySelector('#pm-sort-val');
@@ -333,321 +340,45 @@ export class ConstellationSection {
                         o.setAttribute('aria-selected', String(active));
                     });
                     this.closeSortMenu();
-                    this.renderGallery();
+                    this.refreshShowcase();
                 });
             });
         }
 
-        // 5. Pause Previews Toggle
-        const pauseBtn = this.section.querySelector('#pm-pause-previews-btn');
-        if (pauseBtn) {
-            pauseBtn.addEventListener('click', () => {
-                this.previewsPaused = !this.previewsPaused;
-                this.reelPaused = this.previewsPaused;
-                pauseBtn.setAttribute('aria-pressed', String(this.previewsPaused));
-                pauseBtn.classList.toggle('is-paused', this.previewsPaused);
-                pauseBtn.innerHTML = this.previewsPaused
-                    ? '<i class="fa-solid fa-play"></i><span>Resume previews</span>'
-                    : '<i class="fa-solid fa-pause"></i><span>Pause previews</span>';
-                const galleryWrap = this.section.querySelector('#pm-gallery-wrap');
-                if (galleryWrap) {
-                    galleryWrap.classList.toggle('previews-paused', this.previewsPaused);
-                }
-                this.syncReelPlayIcon();
-            });
-        }
+        // 6. Pause Spotlight autoplay while hovered
+        const spotEl = this.section.querySelector('#pm-spotlight-stage');
+        spotEl?.addEventListener('mouseenter', () => { this.spotlightHovered = true; });
+        spotEl?.addEventListener('mouseleave', () => { this.spotlightHovered = false; });
     }
 
-    bindReelEvents() {
-        const projTabs = this.section.querySelectorAll('[data-reel-proj]');
-        projTabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                this.reelProjectIdx = Number(tab.dataset.reelProj) || 0;
-                this.reelFeatureCardIdx = 0;
-                projTabs.forEach(t => {
-                    const active = t === tab;
-                    t.classList.toggle('active', active);
-                    t.setAttribute('aria-selected', String(active));
-                });
-                this.renderReelStage();
-            });
+    syncFilterPillUI() {
+        this.section.querySelectorAll('.constellation-filter-pill').forEach(p => {
+            const active = p.getAttribute('data-filter') === this.activeCategory;
+            p.classList.toggle('active', active);
+            p.setAttribute('aria-checked', String(active));
         });
-
-        const chapterBtns = this.section.querySelectorAll('[data-reel-scene]');
-        chapterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                this.reelSceneIdx = Number(btn.dataset.reelScene) || 0;
-                this.syncReelChapterTabs();
-                this.renderReelStage();
-            });
-        });
-
-        const playBtn = this.section.querySelector('#pm-reel-play-btn');
-        playBtn?.addEventListener('click', () => {
-            this.reelPaused = !this.reelPaused;
-            this.syncReelPlayIcon();
-        });
-
-        const inspectBtn = this.section.querySelector('#pm-reel-inspect-btn');
-        inspectBtn?.addEventListener('click', () => {
-            const p = this.projects[this.reelProjectIdx] || this.projects[0];
-            if (p) {
-                this.selectProject(p);
-                this.briefing?.setStageMode('sandbox');
-            }
+        this.section.querySelectorAll('.pm-tag-pill').forEach(p => {
+            const active = p.dataset.tag === this.activeTag;
+            p.classList.toggle('active', active);
+            p.setAttribute('aria-checked', String(active));
         });
     }
 
-    syncReelPlayIcon() {
-        const playBtn = this.section.querySelector('#pm-reel-play-btn');
-        const stage = this.section.querySelector('#pm-reel-stage');
-        if (playBtn) {
-            playBtn.innerHTML = this.reelPaused
-                ? '<i class="fa-solid fa-play"></i>'
-                : '<i class="fa-solid fa-pause"></i>';
-            playBtn.setAttribute('aria-label', this.reelPaused ? 'Play showcase reel' : 'Pause showcase reel');
-        }
-        if (stage) {
-            stage.classList.toggle('is-reel-paused', this.reelPaused);
-        }
+    resetAllFilters() {
+        this.activeCategory = 'all';
+        this.activeTag = null;
+        this.searchQuery = '';
+        const searchInput = this.section.querySelector('#pm-search-input');
+        if (searchInput) searchInput.value = '';
+        this.syncFilterPillUI();
+        this.filterMobileTrail('all');
+        this.refreshShowcase();
     }
 
-    syncReelChapterTabs() {
-        const chapterBtns = this.section.querySelectorAll('[data-reel-scene]');
-        chapterBtns.forEach(btn => {
-            const active = Number(btn.dataset.reelScene) === this.reelSceneIdx;
-            btn.classList.toggle('active', active);
-            btn.setAttribute('aria-selected', String(active));
-        });
-        const clock = this.section.querySelector('#pm-reel-clock');
-        if (clock) {
-            clock.textContent = `0${this.reelSceneIdx + 1} / 0${REEL_SCENES.length}`;
-        }
-        const fill = this.section.querySelector('#pm-reel-progress-fill');
-        if (fill) {
-            fill.style.width = `${((this.reelSceneIdx + 1) / REEL_SCENES.length) * 100}%`;
-        }
-    }
-
-    startReelAutoplay() {
-        this.stopReelAutoplay();
-        this.syncReelChapterTabs();
-        this.reelTimer = setInterval(() => {
-            if (this.reelPaused || this.viewMode !== 'gallery' || this.briefing?.isOpen) return;
-            this.reelSceneIdx = (this.reelSceneIdx + 1) % REEL_SCENES.length;
-            this.syncReelChapterTabs();
-            this.renderReelStage();
-        }, 4600);
-    }
-
-    stopReelAutoplay() {
-        if (this.reelTimer) {
-            clearInterval(this.reelTimer);
-            this.reelTimer = null;
-        }
-    }
-
-    renderReelStage() {
-        const viewport = this.section.querySelector('#pm-reel-viewport');
-        if (!viewport) return;
-
-        const project = this.projects[this.reelProjectIdx] || this.projects[0];
-        const catConfig = CATEGORY_CONFIG[project.category] || CATEGORY_CONFIG.all;
-        const sceneId = REEL_SCENES[this.reelSceneIdx]?.id || 'feature';
-
-        if (sceneId === 'intro') {
-            viewport.innerHTML = `
-                <div class="reel-scene reel-scene-intro">
-                    <div class="reel-diag-ticker reel-ticker-top">
-                        <div class="reel-ticker-track">
-                            <span>BLINKIT OPS • 10-MIN SLA ANALYZER &nbsp;•&nbsp; SHOPSMART AI • 80% FASTER POS &nbsp;•&nbsp; VISIONAI • +50% EXPORTS &nbsp;•&nbsp; QUIZWAR • &lt;50MS SYNC &nbsp;•&nbsp;</span>
-                            <span>BLINKIT OPS • 10-MIN SLA ANALYZER &nbsp;•&nbsp; SHOPSMART AI • 80% FASTER POS &nbsp;•&nbsp; VISIONAI • +50% EXPORTS &nbsp;•&nbsp; QUIZWAR • &lt;50MS SYNC &nbsp;•&nbsp;</span>
-                        </div>
-                    </div>
-                    <div class="reel-intro-center">
-                        <span class="reel-intro-eyebrow">${project.handle} • ${catConfig.label.toUpperCase()}</span>
-                        <h3 class="reel-rgb-headline" data-text="${project.title.toUpperCase()}">${project.title.toUpperCase()}</h3>
-                        <p class="reel-intro-sub">${project.tagline}</p>
-                    </div>
-                    <div class="reel-diag-ticker reel-ticker-bottom">
-                        <div class="reel-ticker-track reverse">
-                            <span>${(project.techStack || []).join(' • ')} &nbsp;•&nbsp; ${project.badgeText || project.status} &nbsp;•&nbsp;</span>
-                            <span>${(project.techStack || []).join(' • ')} &nbsp;•&nbsp; ${project.badgeText || project.status} &nbsp;•&nbsp;</span>
-                        </div>
-                    </div>
-                </div>
-            `;
-            return;
-        }
-
-        if (sceneId === 'feature') {
-            const notes = [
-                { tag: 'PROBLEM', text: project.problem },
-                { tag: 'ARCHITECTURE', text: project.solution },
-                { tag: 'IMPACT', text: project.impact }
-            ];
-            viewport.innerHTML = `
-                <div class="reel-scene reel-scene-feature">
-                    <div class="reel-feature-left">
-                        <div class="reel-kicker-row">
-                            <span class="reel-kicker-line"></span>
-                            <span class="reel-kicker-text">0${this.reelProjectIdx + 1} ${catConfig.label.toUpperCase()}</span>
-                        </div>
-                        <h3 class="reel-feature-headline">
-                            <span>${project.headlineTop || project.title}</span>
-                            <span class="reel-headline-accent">${project.headlineAccent || 'built to scale.'}</span>
-                        </h3>
-                        <div class="reel-live-pill-row">
-                            <span class="reel-live-pill"><span class="reel-live-dot"></span> ${project.status.toUpperCase()}</span>
-                            <span class="reel-live-sub">${project.badgeText || 'Interactive Architecture'}</span>
-                        </div>
-                        <div class="reel-stacked-cards">
-                            ${notes.map((n, idx) => `
-                                <button type="button" class="reel-mini-card ${idx === this.reelFeatureCardIdx ? 'active' : ''}" data-reel-note="${idx}">
-                                    <span class="reel-mini-tag">${n.tag}</span>
-                                    <span class="reel-mini-text">${n.text}</span>
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-                    <div class="reel-feature-right">
-                        <div class="reel-tilted-frame" data-open-reel-proj="${project.id}">
-                            <div class="reel-frame-topbar">
-                                <span class="reel-frame-title">${project.title}</span>
-                                <span class="reel-frame-btn">${project.badgeText || 'Explore'}</span>
-                            </div>
-                            <div class="reel-frame-img-wrap">
-                                <img src="${project.image}" alt="${project.title} interactive preview">
-                            </div>
-                            <div class="reel-frame-caption">${notes[this.reelFeatureCardIdx].text}</div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            viewport.querySelectorAll('[data-reel-note]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    this.reelFeatureCardIdx = Number(btn.dataset.reelNote) || 0;
-                    this.renderReelStage();
-                });
-            });
-            viewport.querySelector('[data-open-reel-proj]')?.addEventListener('click', () => {
-                this.selectProject(project);
-            });
-            return;
-        }
-
-        if (sceneId === 'metrics') {
-            const metrics = project.metrics || [];
-            viewport.innerHTML = `
-                <div class="reel-scene reel-scene-metrics">
-                    <div class="reel-telemetry-card">
-                        <div class="reel-tel-head">
-                            <div class="reel-tel-id">
-                                <span class="reel-tel-avatar" style="background: ${catConfig.color};">${project.title.charAt(0)}</span>
-                                <div>
-                                    <strong>${project.title}</strong>
-                                    <span>${project.handle} • ${project.dateLabel}</span>
-                                </div>
-                            </div>
-                            <span class="reel-beat-pill">${project.badgeText || 'VERIFIED'}</span>
-                        </div>
-                        <div class="reel-tel-stack">
-                            ${(project.techStack || []).slice(0, 5).map(t => `<span class="reel-tel-chip">${t}</span>`).join('')}
-                        </div>
-                    </div>
-                    <div class="reel-big-metrics-row">
-                        ${metrics.map((m, i) => `
-                            <div class="reel-big-metric" style="animation-delay: ${i * 90}ms">
-                                <span class="reel-bm-label">${m.label}</span>
-                                <strong class="reel-bm-val">${m.value}</strong>
-                                <span class="reel-bm-sub">${m.sub}</span>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-            return;
-        }
-
-        if (sceneId === 'benchmark') {
-            const bm = project.benchmark || {
-                fromLabel: 'BEFORE', nowLabel: 'AFTER', deltaLabel: 'Verified Improvement',
-                fromPct: 22, nowPct: 78, ticks: ['0', '25', '50', '75', '100']
-            };
-            viewport.innerHTML = `
-                <div class="reel-scene reel-scene-benchmark">
-                    <div class="reel-bench-left">
-                        <div class="reel-kicker-row">
-                            <span class="reel-kicker-line"></span>
-                            <span class="reel-kicker-text">04 PERFORMANCE BENCHMARK</span>
-                        </div>
-                        <h3 class="reel-feature-headline">
-                            <span>Benchmarks,</span>
-                            <span class="reel-headline-accent">decoded.</span>
-                        </h3>
-                        <div class="reel-scale-wrap">
-                            <div class="reel-scale-now-badge" style="left: ${bm.nowPct}%;">
-                                <span>${bm.nowLabel}</span>
-                                <strong>${project.badgeText || 'TARGET'}</strong>
-                            </div>
-                            <div class="reel-scale-track">
-                                <div class="reel-scale-fill" style="left: ${bm.fromPct}%; width: ${Math.max(8, bm.nowPct - bm.fromPct)}%;"></div>
-                                <span class="reel-scale-dot from" style="left: ${bm.fromPct}%;" title="${bm.fromLabel}"></span>
-                                <span class="reel-scale-dot now" style="left: ${bm.nowPct}%;" title="${bm.nowLabel}"></span>
-                            </div>
-                            <div class="reel-scale-ticks">
-                                ${(bm.ticks || []).map(t => `<span>${t}</span>`).join('')}
-                            </div>
-                            <div class="reel-scale-labels">
-                                <span>${bm.fromLabel}</span>
-                                <strong class="reel-delta-green">${bm.deltaLabel}</strong>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="reel-bench-right">
-                        <div class="reel-takeaways-card">
-                            <div class="reel-tk-head">
-                                <span>KEY TAKEAWAYS • ${project.title.toUpperCase()}</span>
-                                <button type="button" class="reel-tk-btn" data-open-bench="${project.id}">Try Demo →</button>
-                            </div>
-                            <ul class="reel-tk-list">
-                                <li><strong>Challenge:</strong> ${project.problem}</li>
-                                <li><strong>Architecture:</strong> ${project.solution}</li>
-                                <li><strong>Result:</strong> ${project.impact}</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            `;
-            viewport.querySelector('[data-open-bench]')?.addEventListener('click', () => {
-                this.selectProject(project);
-                this.briefing?.setStageMode('sandbox');
-            });
-            return;
-        }
-
-        // Scene 4: Angled 3D Perspective Wall (frame_06.png style)
-        viewport.innerHTML = `
-            <div class="reel-scene reel-scene-wall">
-                <div class="reel-wall-3d">
-                    ${this.projects.concat(this.projects.slice(0, 4)).map(p => `
-                        <button type="button" class="reel-wall-tile" data-wall-proj="${p.id}" title="Open ${p.title}">
-                            <img src="${p.image}" alt="${p.title}">
-                            <span class="reel-wall-label">${p.title}</span>
-                        </button>
-                    `).join('')}
-                </div>
-                <div class="reel-wall-cta-overlay">
-                    <span>Click any live project card to launch its interactive sandbox</span>
-                </div>
-            </div>
-        `;
-        viewport.querySelectorAll('[data-wall-proj]').forEach(tile => {
-            tile.addEventListener('click', () => {
-                const p = getProjectById(tile.dataset.wallProj);
-                if (p) this.selectProject(p);
-            });
-        });
+    refreshShowcase() {
+        this.renderGallery();
+        this.renderSpotlight();
+        this.updateFilterCounts();
     }
 
     closeSortMenu() {
@@ -665,25 +396,35 @@ export class ConstellationSection {
         const toolbarRight = this.section.querySelector('.pm-toolbar-right');
 
         const isGallery = this.viewMode === 'gallery';
-        if (galleryWrap) galleryWrap.classList.toggle('is-hidden-view', !isGallery);
-        if (stageEl) stageEl.classList.toggle('is-hidden-view', isGallery);
-        if (mobileTrail) mobileTrail.classList.toggle('is-hidden-view', isGallery);
-        if (tagRow) tagRow.classList.toggle('is-hidden-view', !isGallery);
-        if (toolbarRight) toolbarRight.classList.toggle('is-hidden-view', !isGallery);
+        galleryWrap?.classList.toggle('is-hidden-view', !isGallery);
+        stageEl?.classList.toggle('is-hidden-view', isGallery);
+        mobileTrail?.classList.toggle('is-hidden-view', isGallery);
+        tagRow?.classList.toggle('is-hidden-view', !isGallery);
+        toolbarRight?.classList.toggle('is-hidden-view', !isGallery);
 
         if (!isGallery && this.canvasEngine) {
-            // Ensure canvas sizes accurately when revealed from display:none
-            requestAnimationFrame(() => {
-                this.canvasEngine.resize();
-            });
+            requestAnimationFrame(() => this.canvasEngine.resize());
         }
+    }
+
+    matchesSearch(project) {
+        if (!this.searchQuery) return true;
+        const haystack = [
+            project.title,
+            project.tagline,
+            project.shortTagline,
+            project.badgeText,
+            ...(project.techStack || []),
+            ...(project.tags || [])
+        ].join(' ').toLowerCase();
+        return haystack.includes(this.searchQuery);
     }
 
     getFilteredProjects() {
         const filtered = this.projects.filter(p => {
             const catMatch = this.activeCategory === 'all' || p.category === this.activeCategory;
             const tagMatch = !this.activeTag || (p.tags || []).includes(this.activeTag);
-            return catMatch && tagMatch;
+            return catMatch && tagMatch && this.matchesSearch(p);
         });
 
         return filtered.sort((a, b) => {
@@ -695,14 +436,13 @@ export class ConstellationSection {
     }
 
     updateFilterCounts() {
-        // Recalculate category counts given the active tag
         const catPills = this.section.querySelectorAll('.constellation-filter-pill');
         catPills.forEach(pill => {
             const cat = pill.getAttribute('data-filter');
             const count = this.projects.filter(p => {
                 const catMatch = cat === 'all' || p.category === cat;
                 const tagMatch = !this.activeTag || (p.tags || []).includes(this.activeTag);
-                return catMatch && tagMatch;
+                return catMatch && tagMatch && this.matchesSearch(p);
             }).length;
 
             const badge = pill.querySelector(`[data-cat-count="${cat}"]`);
@@ -710,14 +450,13 @@ export class ConstellationSection {
             pill.disabled = count === 0 && cat !== 'all';
         });
 
-        // Recalculate tag counts given the active category
         const tagPills = this.section.querySelectorAll('.pm-tag-pill');
         tagPills.forEach(pill => {
             const tag = pill.dataset.tag;
             const count = this.projects.filter(p => {
                 const catMatch = this.activeCategory === 'all' || p.category === this.activeCategory;
                 const tagMatch = (p.tags || []).includes(tag);
-                return catMatch && tagMatch;
+                return catMatch && tagMatch && this.matchesSearch(p);
             }).length;
 
             const badge = pill.querySelector(`[data-tag-count="${tag}"]`);
@@ -726,10 +465,193 @@ export class ConstellationSection {
         });
 
         const totalBadge = this.section.querySelector('#ventures-active-count');
+        const shown = this.getFilteredProjects().length;
         if (totalBadge) {
-            const shown = this.getFilteredProjects().length;
             totalBadge.textContent = `${String(shown).padStart(2, '0')} SYSTEMS MATCHING`;
         }
+
+        const hasFilters = this.activeCategory !== 'all' || Boolean(this.activeTag) || Boolean(this.searchQuery);
+        this.section.querySelector('#pm-search-clear')?.classList.toggle('is-hidden', !this.searchQuery);
+        this.section.querySelector('#pm-reset-all-btn')?.classList.toggle('is-hidden', !hasFilters);
+    }
+
+    startSpotlightAutoplay() {
+        this.stopSpotlightAutoplay();
+        this.spotlightTimer = setInterval(() => {
+            if (this.spotlightPaused || this.spotlightHovered || this.viewMode !== 'gallery' || this.briefing?.isOpen) {
+                return;
+            }
+            const items = this.getFilteredProjects();
+            if (items.length <= 1) return;
+            const currentIdx = items.findIndex(p => p.id === this.spotlightId);
+            const nextIdx = (currentIdx + 1) % items.length;
+            this.spotlightId = items[nextIdx].id;
+            this.renderSpotlight();
+        }, SPOTLIGHT_INTERVAL_MS);
+    }
+
+    stopSpotlightAutoplay() {
+        if (this.spotlightTimer) {
+            clearInterval(this.spotlightTimer);
+            this.spotlightTimer = null;
+        }
+    }
+
+    renderSpotlight() {
+        const container = this.section.querySelector('#pm-spotlight-stage');
+        if (!container) return;
+
+        const items = this.getFilteredProjects();
+        if (!items.length) {
+            container.classList.add('is-hidden');
+            return;
+        }
+        container.classList.remove('is-hidden');
+
+        let idx = items.findIndex(p => p.id === this.spotlightId);
+        if (idx === -1) {
+            idx = 0;
+            this.spotlightId = items[0].id;
+        }
+
+        const project = items[idx];
+        const catConfig = CATEGORY_CONFIG[project.category] || CATEGORY_CONFIG.all;
+        const bm = project.benchmark || {
+            fromLabel: 'BASELINE', nowLabel: 'LIVE', deltaLabel: 'Production ready',
+            fromPct: 22, nowPct: 84
+        };
+        const metrics = (project.metrics || []).slice(0, 3);
+
+        container.style.setProperty('--spot-accent', catConfig.color);
+        container.style.setProperty('--spot-glow', catConfig.glow);
+
+        container.innerHTML = `
+            <div class="pm-spot-shell">
+                <button type="button" class="pm-spot-media-btn" aria-label="Launch interactive sandbox for ${project.title}">
+                    <div class="pm-spot-chrome" aria-hidden="true">
+                        <div class="pm-chrome-dots"><span></span><span></span><span></span></div>
+                        <span class="pm-chrome-handle">${project.handle || '@sejalsoni'}</span>
+                        <span class="pm-spot-cat-pill" style="--cat-c: ${catConfig.color};">
+                            <span class="pm-cat-dot"></span>${catConfig.label}
+                        </span>
+                    </div>
+                    <div class="pm-spot-img-box">
+                        <img src="${project.image}" alt="${project.title} preview" loading="lazy">
+                        <span class="pm-spot-media-cta">
+                            <i class="fa-solid fa-flask" aria-hidden="true"></i>
+                            <span>Try Interactive Sandbox</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                </button>
+
+                <div class="pm-spot-info">
+                    <div class="pm-spot-toprow">
+                        <div class="pm-spot-kicker">
+                            <span class="pm-spot-index">SPOTLIGHT · ${String(idx + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}</span>
+                            ${project.badgeText ? `<span class="pm-spot-badge">${project.badgeText}</span>` : ''}
+                        </div>
+                        <div class="pm-spot-nav" aria-label="Spotlight navigation">
+                            <button type="button" class="pm-spot-nav-btn" data-spot-nav="prev" aria-label="Previous featured project">
+                                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="pm-spot-nav-btn ${this.spotlightPaused ? 'is-paused' : ''}" data-spot-nav="toggle" aria-label="${this.spotlightPaused ? 'Play spotlight rotation' : 'Pause spotlight rotation'}" aria-pressed="${this.spotlightPaused}">
+                                <i class="fa-solid ${this.spotlightPaused ? 'fa-play' : 'fa-pause'}" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="pm-spot-nav-btn" data-spot-nav="next" aria-label="Next featured project">
+                                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pm-spot-heading-block">
+                        <h3 class="pm-spot-headline">
+                            <span>${project.headlineTop || project.title}</span>
+                            <span class="pm-spot-accent">${project.headlineAccent || 'engineered to scale.'}</span>
+                        </h3>
+                        <p class="pm-spot-desc">${project.tagline}</p>
+                    </div>
+
+                    <div class="pm-spot-metrics">
+                        ${metrics.map(m => `
+                            <div class="pm-spot-metric">
+                                <span class="pm-sm-val">${m.value}</span>
+                                <span class="pm-sm-lbl">${m.label}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="pm-spot-bench">
+                        <div class="pm-sb-head">
+                            <span>${bm.fromLabel}</span>
+                            <strong class="pm-sb-delta">${bm.deltaLabel}</strong>
+                            <span>${bm.nowLabel}</span>
+                        </div>
+                        <div class="pm-sb-track" aria-hidden="true">
+                            <div class="pm-sb-fill" style="left: ${bm.fromPct}%; width: ${Math.max(12, bm.nowPct - bm.fromPct)}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="pm-spot-actions">
+                        <button type="button" class="pm-spot-btn pm-spot-btn-primary" id="pm-spot-sandbox-btn">
+                            <i class="fa-solid fa-flask" aria-hidden="true"></i>
+                            <span>Launch Sandbox</span>
+                        </button>
+                        <button type="button" class="pm-spot-btn pm-spot-btn-ghost" id="pm-spot-briefing-btn">
+                            <span>Case Study</span>
+                        </button>
+                        ${project.liveUrl ? `
+                            <a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer" class="pm-spot-btn pm-spot-btn-link">
+                                <span>Live Demo</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                            </a>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+
+            ${items.length > 1 ? `
+                <div class="pm-spot-dots" role="tablist" aria-label="Choose spotlight project">
+                    ${items.map((p, i) => `
+                        <button type="button" class="pm-spot-dot ${p.id === project.id ? 'active' : ''}" data-spot-id="${p.id}" role="tab" aria-selected="${p.id === project.id}" title="${p.title}" aria-label="Spotlight ${i + 1}: ${p.title}"></button>
+                    `).join('')}
+                </div>
+            ` : ''}
+        `;
+
+        const launchSandbox = () => {
+            this.selectProject(project);
+            this.briefing?.setStageMode('sandbox');
+        };
+        const launchPreview = () => {
+            this.selectProject(project);
+            this.briefing?.setStageMode('preview');
+        };
+
+        container.querySelector('.pm-spot-media-btn')?.addEventListener('click', launchSandbox);
+        container.querySelector('#pm-spot-sandbox-btn')?.addEventListener('click', launchSandbox);
+        container.querySelector('#pm-spot-briefing-btn')?.addEventListener('click', launchPreview);
+
+        container.querySelector('[data-spot-nav="prev"]')?.addEventListener('click', () => {
+            const prevIdx = (idx - 1 + items.length) % items.length;
+            this.spotlightId = items[prevIdx].id;
+            this.renderSpotlight();
+        });
+        container.querySelector('[data-spot-nav="next"]')?.addEventListener('click', () => {
+            const nextIdx = (idx + 1) % items.length;
+            this.spotlightId = items[nextIdx].id;
+            this.renderSpotlight();
+        });
+        container.querySelector('[data-spot-nav="toggle"]')?.addEventListener('click', () => {
+            this.spotlightPaused = !this.spotlightPaused;
+            this.renderSpotlight();
+        });
+        container.querySelectorAll('[data-spot-id]').forEach(dot => {
+            dot.addEventListener('click', () => {
+                this.spotlightId = dot.dataset.spotId;
+                this.renderSpotlight();
+            });
+        });
     }
 
     renderGallery() {
@@ -738,8 +660,27 @@ export class ConstellationSection {
 
         const items = this.getFilteredProjects();
 
-        const cardsMarkup = items.map((project) => {
+        if (!items.length) {
+            grid.innerHTML = `
+                <div class="pm-empty-state" role="status">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                    <h3>No systems match this filter combination</h3>
+                    <p>Try clearing the search query or switching category filters to view all 12 projects.</p>
+                    <button type="button" class="pm-spot-btn pm-spot-btn-primary" id="pm-empty-reset-btn">
+                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                        <span>Show All 12 Systems</span>
+                    </button>
+                </div>
+            `;
+            grid.querySelector('#pm-empty-reset-btn')?.addEventListener('click', () => this.resetAllFilters());
+            return;
+        }
+
+        grid.innerHTML = items.map((project) => {
+            const catConfig = CATEGORY_CONFIG[project.category] || CATEGORY_CONFIG.all;
             const tags = (project.techStack || []).slice(0, 3);
+            const summary = project.shortTagline || project.tagline;
+
             const liveLink = project.liveUrl
                 ? `<a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer" class="pm-card-link pm-link-live" aria-label="Open ${project.title} live demo">
                         <span>Live Demo</span>
@@ -754,13 +695,25 @@ export class ConstellationSection {
                 : '';
 
             return `
-                <article class="pm-gallery-card" data-project-id="${project.id}">
+                <article class="pm-gallery-card" data-project-id="${project.id}" style="--card-accent: ${catConfig.color}; --card-glow: ${catConfig.glow};">
                     <button type="button" class="pm-card-media" aria-label="Open ${project.title} preview and interactive sandbox">
+                        <div class="pm-media-top-badges" aria-hidden="true">
+                            ${project.badgeText ? `<span class="pm-media-metric-pill">${project.badgeText}</span>` : '<span></span>'}
+                            <span class="pm-media-live-pill"><span class="pm-live-dot"></span>${project.status || 'Live'}</span>
+                        </div>
                         <img src="${project.image}" alt="${project.title} screenshot" loading="lazy">
+                        <span class="pm-media-hover-cta" aria-hidden="true">
+                            <i class="fa-solid fa-flask"></i>
+                            <span>Open Case Study &amp; Sandbox</span>
+                        </span>
                     </button>
                     <div class="pm-card-body">
+                        <div class="pm-card-kicker-row">
+                            <span class="pm-card-cat"><span class="pm-cat-dot" aria-hidden="true"></span>${catConfig.label}</span>
+                            <span class="pm-card-year">${project.dateLabel || '2026'}</span>
+                        </div>
                         <h3 class="pm-card-title">${project.title}</h3>
-                        <p class="pm-card-tagline" title="${project.tagline}">${project.tagline}</p>
+                        <p class="pm-card-tagline" title="${project.tagline}">${summary}</p>
                         <div class="pm-card-tags" aria-label="Technologies used">
                             ${tags.map(tag => `<span class="pm-card-tag">${tag}</span>`).join('')}
                         </div>
@@ -769,23 +722,30 @@ export class ConstellationSection {
                         <div class="pm-card-links">
                             ${liveLink}
                             ${codeLink}
+                            <button type="button" class="pm-card-link pm-link-sandbox" data-open-sandbox aria-label="Launch interactive sandbox for ${project.title}" title="Open Interactive Sandbox">
+                                <i class="fa-solid fa-flask" aria-hidden="true"></i>
+                                <span>Sandbox</span>
+                            </button>
                         </div>
                     </div>
                 </article>
             `;
         }).join('');
 
-        grid.innerHTML = cardsMarkup;
-
         grid.querySelectorAll('.pm-gallery-card[data-project-id]').forEach(card => {
-            const openProject = () => {
-                const proj = getProjectById(card.dataset.projectId);
-                if (proj) this.selectProject(proj);
-            };
-            card.querySelector('.pm-card-media')?.addEventListener('click', openProject);
+            const proj = getProjectById(card.dataset.projectId);
+            if (!proj) return;
+
+            card.querySelector('.pm-card-media')?.addEventListener('click', () => {
+                this.selectProject(proj);
+            });
+            card.querySelector('[data-open-sandbox]')?.addEventListener('click', () => {
+                this.selectProject(proj);
+                this.briefing?.setStageMode('sandbox');
+            });
             card.addEventListener('click', (e) => {
                 if (e.target.closest('a, button')) return;
-                openProject();
+                this.selectProject(proj);
             });
         });
     }
@@ -802,7 +762,7 @@ export class ConstellationSection {
                         <div class="trail-orb" style="--cat-color: ${catConfig.color}; --cat-glow: ${catConfig.glow};">
                             <span class="orb-core"></span>
                         </div>
-                        <div class="trail-step-num">0${idx + 1}</div>
+                        <div class="trail-step-num">${String(idx + 1).padStart(2, '0')}</div>
                     </div>
                     <div class="trail-card">
                         <div class="trail-card-meta">
@@ -828,8 +788,7 @@ export class ConstellationSection {
         }).join('');
 
         list.querySelectorAll('.trail-item').forEach(item => {
-            const id = item.dataset.id;
-            const project = getProjectById(id);
+            const project = getProjectById(item.dataset.id);
             item.addEventListener('click', () => {
                 this.selectProject(project);
             });
@@ -867,11 +826,11 @@ export class ConstellationSection {
     }
 
     destroy() {
-        this.stopReelAutoplay();
+        this.stopSpotlightAutoplay();
         document.removeEventListener('click', this.boundDocClick);
-        if (this.canvasEngine) this.canvasEngine.destroy();
-        if (this.nodesOverlay) this.nodesOverlay.destroy();
-        if (this.miniMap) this.miniMap.destroy();
-        if (this.briefing) this.briefing.destroy();
+        this.canvasEngine?.destroy();
+        this.nodesOverlay?.destroy();
+        this.miniMap?.destroy();
+        this.briefing?.destroy();
     }
 }
