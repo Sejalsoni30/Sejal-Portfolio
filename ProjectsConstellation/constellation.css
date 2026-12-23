@@ -3006,6 +3006,10 @@ body.light-mode .matrix-text {
         gap: 16px;
     }
 
+    .constellation-stage {
+        height: clamp(460px, 65vh, 620px);
+    }
+
     .mission-briefing-panel.pm-split-modal {
         grid-template-columns: 1fr;
         height: min(90vh, 880px);
@@ -3019,8 +3023,21 @@ body.light-mode .matrix-text {
 }
 
 @media (max-width: 768px) {
+    .constellation-section {
+        padding: clamp(56px, 8vw, 76px) 0;
+    }
+
     .constellation-section .section-head-split {
         align-items: flex-start;
+    }
+
+    .constellation-subtitle {
+        font-size: 0.94rem;
+    }
+
+    .pm-filter-shell {
+        padding: 12px 12px;
+        gap: 10px;
     }
 
     .pm-search-group {
@@ -3038,13 +3055,54 @@ body.light-mode .matrix-text {
 }
 
 @media (max-width: 640px) {
-    .pm-gallery-grid {
-        grid-template-columns: 1fr;
+    /* Single-row swipeable ribbons on phones so Spotlight & Grid sit higher on screen */
+    .pm-filter-group,
+    .pm-tags-track {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        width: 100%;
+        padding-bottom: 2px;
+    }
+
+    .pm-filter-group::-webkit-scrollbar,
+    .pm-tags-track::-webkit-scrollbar {
+        display: none;
+    }
+
+    .pm-filter-prefix {
+        flex-shrink: 0;
+    }
+
+    .pm-spotlight-stage {
+        padding: 14px;
+        border-radius: 16px;
+    }
+
+    .pm-spot-shell {
         gap: 14px;
     }
 
+    .pm-spot-headline {
+        font-size: 1.25rem;
+    }
+
     .pm-spot-metrics {
+        gap: 8px;
+    }
+
+    .pm-spot-metric {
+        padding: 8px 9px;
+    }
+
+    .pm-sm-val {
+        font-size: 0.8rem;
+    }
+
+    .pm-gallery-grid {
         grid-template-columns: 1fr;
+        gap: 14px;
     }
 
     .mission-briefing-panel.pm-split-modal {
@@ -3059,6 +3117,41 @@ body.light-mode .matrix-text {
 
     .mission-briefing-panel.pm-split-modal.open {
         transform: translateY(0);
+    }
+}
+
+@media (max-width: 440px) {
+    .pm-spot-metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .pm-spot-actions .pm-spot-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 380px) {
+    .pm-card-body {
+        padding: 13px 14px 10px;
+    }
+
+    .pm-card-footer {
+        padding: 0 14px 14px;
+    }
+
+    .pm-card-links {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .pm-card-link {
+        padding: 6px 9px;
+        font-size: 0.68rem;
+    }
+
+    .pm-card-title {
+        font-size: 1.02rem;
     }
 }
 

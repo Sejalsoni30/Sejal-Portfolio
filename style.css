@@ -3275,6 +3275,10 @@ body.light-mode .developer-console-card {
     .pm-split-hero-grid {
         grid-template-columns: 1fr;
     }
+
+    .pm-floating-toast {
+        display: none;
+    }
 }
 
 @media (max-width: 640px) {
@@ -3976,6 +3980,15 @@ body.light-mode .developer-console-card {
         gap: 8px;
     }
 
+    .console-tabs-list {
+        flex: 1;
+        min-width: 0;
+        margin: 0 4px;
+        -webkit-mask-image: linear-gradient(to right, #000 84%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 84%, transparent 100%);
+        padding-right: 12px;
+    }
+
     .console-dots {
         gap: 5px;
     }
@@ -3989,10 +4002,11 @@ body.light-mode .developer-console-card {
         font-size: 0.72rem;
         padding: 3px 8px;
         gap: 5px;
+        flex-shrink: 0;
     }
 
     .console-status {
-        font-size: 0.6rem;
+        display: none;
     }
 
     .console-code {
