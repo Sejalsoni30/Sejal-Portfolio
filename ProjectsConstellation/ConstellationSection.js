@@ -60,11 +60,9 @@ export class ConstellationSection {
     init() {
         this.buildSectionSkeleton();
         this.initEngines();
+        // Remove interactive showcase reel autoplay dependency in compact grid mode
         this.bindToolbarEvents();
-        this.bindReelEvents();
         this.bindMobileStarTrail();
-        this.renderReelStage();
-        this.startReelAutoplay();
         this.renderGallery();
         this.updateFilterCounts();
         this.applyViewMode();
@@ -184,51 +182,8 @@ export class ConstellationSection {
                 </div>
             </div>
 
-            <!-- Gallery Grid View (Interactive Motion Reel + Editorial Cards + Featured Card) -->
+            <!-- Compact Gallery Grid View -->
             <div class="container pm-gallery-wrap" id="pm-gallery-wrap">
-                <!-- Demo.mp4-Inspired Interactive Multi-Scene Project Reel -->
-                <div class="pm-reel-stage" id="pm-reel-stage" aria-label="Interactive Project Showcase Stage">
-                    <div class="pm-reel-grid-bg" aria-hidden="true"></div>
-                    <div class="pm-reel-hud-top">
-                        <div class="pm-reel-brand">
-                            <span class="pm-reel-brand-name">SEJAL SONI // LIVE REEL</span>
-                            <div class="pm-reel-proj-tabs" id="pm-reel-proj-tabs" role="tablist" aria-label="Featured Reel Project">
-                                ${this.projects.slice(0, 5).map((p, idx) => `
-                                    <button type="button" class="pm-reel-proj-tab ${idx === 0 ? 'active' : ''}" data-reel-proj="${idx}" role="tab" aria-selected="${idx === 0}">
-                                        ${p.title.split(' ')[0]}
-                                    </button>
-                                `).join('')}
-                            </div>
-                        </div>
-                        <div class="pm-reel-hud-right">
-                            <span class="pm-reel-clock" id="pm-reel-clock">02 / 05</span>
-                            <button type="button" class="pm-reel-inspect-btn" id="pm-reel-inspect-btn">
-                                <span>Open Sandbox</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="pm-reel-viewport" id="pm-reel-viewport"></div>
-
-                    <div class="pm-reel-hud-bottom">
-                        <button type="button" class="pm-reel-play-btn" id="pm-reel-play-btn" aria-label="Pause showcase reel">
-                            <i class="fa-solid fa-pause"></i>
-                        </button>
-                        <div class="pm-reel-chapters" role="tablist" aria-label="Showcase Scenes">
-                            ${REEL_SCENES.map((s, idx) => `
-                                <button type="button" class="pm-reel-chapter ${idx === 1 ? 'active' : ''}" data-reel-scene="${idx}" role="tab" aria-selected="${idx === 1}">
-                                    <span class="pm-ch-num">0${idx + 1}</span>
-                                    <span class="pm-ch-label">${s.label}</span>
-                                </button>
-                            `).join('')}
-                        </div>
-                        <div class="pm-reel-progress-bar" aria-hidden="true">
-                            <span class="pm-reel-progress-fill" id="pm-reel-progress-fill"></span>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="pm-gallery-grid" id="pm-gallery-grid"></div>
             </div>
 
@@ -783,73 +738,54 @@ export class ConstellationSection {
 
         const items = this.getFilteredProjects();
 
-        const cardsMarkup = items.map((project, idx) => {
-            const catConfig = CATEGORY_CONFIG[project.category] || CATEGORY_CONFIG.all;
-            const statusClass = project.status.toLowerCase().replace(/\s+/g, '-');
+        const cardsMarkup = items.map((project) => {
+            const tags = (project.techStack || []).slice(0, 3);
+            const liveLink = project.liveUrl
+                ? `<a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer" class="pm-card-link pm-link-live" aria-label="Open ${project.title} live demo">
+                        <span>Live Demo</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                   </a>`
+                : '';
+            const codeLink = project.githubUrl
+                ? `<a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="pm-card-link pm-link-code" aria-label="View ${project.title} source code on GitHub">
+                        <i class="fa-brands fa-github" aria-hidden="true"></i>
+                        <span>Code</span>
+                   </a>`
+                : '';
+
             return `
-                <article class="pm-gallery-card" data-project-id="${project.id}" tabindex="0" role="button" aria-label="Inspect ${project.title}" style="animation-delay: ${idx * 40}ms">
-                    <div class="pm-card-media">
-                        <img src="${project.image}" alt="${project.title} preview" loading="lazy">
-                        <div class="pm-card-media-overlay">
-                            <span class="pm-card-category-pill" style="border-color: ${catConfig.color}; color: ${catConfig.color};">
-                                <span class="filter-dot" style="background: ${catConfig.color};"></span>
-                                ${catConfig.label}
-                            </span>
-                            <span class="pm-card-inspect-hint">Inspect <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                        </div>
-                    </div>
+                <article class="pm-gallery-card" data-project-id="${project.id}">
+                    <button type="button" class="pm-card-media" aria-label="Open ${project.title} preview and interactive sandbox">
+                        <img src="${project.image}" alt="${project.title} screenshot" loading="lazy">
+                    </button>
                     <div class="pm-card-body">
                         <h3 class="pm-card-title">${project.title}</h3>
-                        <p class="pm-card-tagline">${project.tagline}</p>
+                        <p class="pm-card-tagline" title="${project.tagline}">${project.tagline}</p>
+                        <div class="pm-card-tags" aria-label="Technologies used">
+                            ${tags.map(tag => `<span class="pm-card-tag">${tag}</span>`).join('')}
+                        </div>
                     </div>
                     <div class="pm-card-footer">
-                        <div class="pm-card-creator">
-                            <span class="pm-creator-avatar" style="background: ${catConfig.color};">${project.title.charAt(0)}</span>
-                            <span class="pm-creator-handle">${project.handle || '@' + project.id}</span>
-                        </div>
-                        <div class="pm-card-badges">
-                            <span class="pm-card-year">${project.dateLabel || '2026'}</span>
-                            <span class="pm-type-badge status-${statusClass}">${project.status}</span>
+                        <div class="pm-card-links">
+                            ${liveLink}
+                            ${codeLink}
                         </div>
                     </div>
                 </article>
             `;
         }).join('');
 
-        // Featured dashed collaboration slot (Prompt Motion pattern)
-        const featuredSlot = `
-            <a href="#contact" class="pm-gallery-card pm-featured-card" aria-label="Collaborate with Sejal on your next product">
-                <div class="pm-featured-inner">
-                    <div class="pm-featured-top">
-                        <span class="pm-featured-pill"><i class="fa-solid fa-circle-dot"></i> Available</span>
-                        <span class="pm-featured-meta">2 project slots / mo</span>
-                    </div>
-                    <div class="pm-featured-center">
-                        <span class="pm-featured-icon"><i class="fa-solid fa-sparkles"></i></span>
-                        <h3 class="pm-featured-title">Your next product here</h3>
-                        <p class="pm-featured-desc">Need a MERN + AI platform engineered from scratch with crisp motion &amp; speed?</p>
-                    </div>
-                    <div class="pm-featured-bottom">
-                        <span class="pm-featured-cta">Start a build ↗</span>
-                        <span class="pm-featured-open">Open</span>
-                    </div>
-                </div>
-            </a>
-        `;
-
-        grid.innerHTML = cardsMarkup + featuredSlot;
+        grid.innerHTML = cardsMarkup;
 
         grid.querySelectorAll('.pm-gallery-card[data-project-id]').forEach(card => {
             const openProject = () => {
                 const proj = getProjectById(card.dataset.projectId);
                 if (proj) this.selectProject(proj);
             };
-            card.addEventListener('click', openProject);
-            card.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    openProject();
-                }
+            card.querySelector('.pm-card-media')?.addEventListener('click', openProject);
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('a, button')) return;
+                openProject();
             });
         });
     }
