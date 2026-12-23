@@ -54,12 +54,16 @@
     --glass-shadow: rgba(0, 0, 0, 0.6);
     --card-hover-bg: rgba(255, 255, 255, 0.03);
 
-    /* Motion Curves */
+    /* Motion Curves & Section Opening Controls */
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-in-out-smooth: cubic-bezier(0.65, 0, 0.35, 1);
     --transition-fast: 0.2s var(--ease-out-expo);
     --transition-normal: 0.4s var(--ease-out-expo);
     --transition-slow: 0.8s var(--ease-out-expo);
+    --section-open-duration: 0.9s;
+    --section-open-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --section-clip-closed: inset(0 50% 0 50%);
+    --section-clip-open: inset(0 0 0 0);
 
     /* Dimensions */
     --container-width: 1320px;
@@ -3427,6 +3431,44 @@ body.light-mode .developer-console-card {
 .delay-100 { transition-delay: 0.1s; }
 .delay-200 { transition-delay: 0.2s; }
 .delay-300 { transition-delay: 0.3s; }
+
+/* Section Scroll-Triggered Opening Animation (Clip-Path + Fade Outward from Center)
+   Progressive: untouched sections stay 100% visible if JS fails to load. */
+.section-open-target {
+    opacity: 0;
+    clip-path: var(--section-clip-closed);
+}
+
+.section-open-target:not(.is-section-open).reveal-up,
+.section-open-target:not(.is-section-open).reveal-left,
+.section-open-target:not(.is-section-open).reveal-right,
+.section-open-target:not(.is-section-open).reveal-zoom {
+    opacity: 0 !important;
+}
+
+.section-open-target.is-section-open {
+    opacity: 1;
+    clip-path: var(--section-clip-open);
+    will-change: clip-path, opacity;
+    transition:
+        clip-path var(--section-open-duration) var(--section-open-ease),
+        opacity var(--section-open-duration) var(--section-open-ease),
+        transform 0.8s var(--ease-out-expo);
+}
+
+.section-open-target.is-section-settled {
+    clip-path: none;
+    will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .section-open-target {
+        opacity: 1 !important;
+        clip-path: none !important;
+        transition: none !important;
+        will-change: auto !important;
+    }
+}
 
 /* ==========================================================================
    ABOUT PAGE & UTILITY GLASS PANELS

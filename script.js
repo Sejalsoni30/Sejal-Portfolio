@@ -1,4 +1,5 @@
 import { supabase } from './utils/supabase/supabaseClient.js';
+import { initSectionOpening } from './utils/sectionReveal.js';
 import { ConstellationSection } from './ProjectsConstellation/ConstellationSection.js';
 import { HeroSection } from './HeroSection/HeroSection.js';
 
@@ -26,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     new HeroSection();
     initStoryConsole();
     initConstellationSection();
+    initSectionOpening();
     initScrollReveal();
     initVenturesFilter();
     initVoicesSwitcher();

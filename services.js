@@ -1,4 +1,5 @@
 import { supabase } from './utils/supabase/supabaseClient.js';
+import { initSectionOpening } from './utils/sectionReveal.js';
 
 /* ==========================================================================
    SERVICES & FREELANCING INTERACTIVE ENGINE — SEJAL SONI
@@ -9,6 +10,7 @@ function initAll() {
     initCustomCursor();
     initNavbarScroll();
     initMobileMenu();
+    initSectionOpening();
     initScrollReveal();
     initServiceSelection();
     initFaqAccordion();
