@@ -146,8 +146,6 @@ body.light-mode .towering-wordmark {
 }
 
 .hero-greeting-pill {
-    position: relative;
-    z-index: 6;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -179,30 +177,11 @@ body.light-mode .towering-wordmark {
 
 /* Headline Stack: Tightened Font & Line-Height (Fits in 2 lines each, max 4 lines total) */
 .hero-roles-stack {
-    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0;
     margin: 0;
     width: 100%;
-    overflow: visible;
-    cursor: default;
-}
-
-.hero-heading-canvas {
-    position: absolute;
-    z-index: 4;
-    display: block;
-    pointer-events: none;
-    transition: filter 0.25s ease;
-}
-
-.hero-roles-stack.is-triangle-hovered .hero-heading-canvas {
-    filter: drop-shadow(0 0 6px rgba(92, 124, 250, 0.28));
-}
-
-body.light-mode .hero-roles-stack.is-triangle-hovered .hero-heading-canvas {
-    filter: none;
 }
 
 .role-line-wrap {
@@ -214,13 +193,13 @@ body.light-mode .hero-roles-stack.is-triangle-hovered .hero-heading-canvas {
 .hero-roles-stack .role-line {
     font-family: var(--font-display, 'Anton', sans-serif);
     font-size: clamp(1.75rem, 2.65vw, 3.1rem);
-    line-height: 0.94;
-    letter-spacing: 0.025em;
+    line-height: 0.92;
+    letter-spacing: 0.01em;
     text-transform: uppercase;
     color: var(--text-primary);
     display: block;
     transform: translateY(115%);
-    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), color 0.24s ease, -webkit-text-stroke-color 0.24s ease, text-shadow 0.24s ease;
+    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .hero-roles-stack .role-line.kinetic-revealed {
@@ -232,46 +211,8 @@ body.light-mode .hero-roles-stack.is-triangle-hovered .hero-heading-canvas {
     text-shadow: 0 0 28px rgba(255, 59, 31, 0.32);
 }
 
-/* When canvas triangle engine is active: keep DOM text real for SEO & accessibility
-   as a soft royal-blue outline while triangles scatter, fading cleanly out on hover
-   so assembled blue triangles form the sharp heading. */
-.hero-roles-stack.is-triangle-ready .role-line,
-.hero-roles-stack.is-triangle-ready .role-accent {
-    color: rgba(92, 124, 250, 0.09);
-    -webkit-text-stroke: 1px rgba(92, 124, 250, 0.26);
-    text-shadow: none;
-}
-
-body.light-mode .hero-roles-stack.is-triangle-ready .role-line,
-body.light-mode .hero-roles-stack.is-triangle-ready .role-accent {
-    color: rgba(43, 68, 184, 0.08);
-    -webkit-text-stroke: 1px rgba(43, 68, 184, 0.26);
-}
-
-.hero-roles-stack.is-triangle-ready.is-triangle-hovered .role-line,
-.hero-roles-stack.is-triangle-ready.is-triangle-hovered .role-accent,
-body.light-mode .hero-roles-stack.is-triangle-ready.is-triangle-hovered .role-line,
-body.light-mode .hero-roles-stack.is-triangle-ready.is-triangle-hovered .role-accent {
-    color: transparent;
-    -webkit-text-stroke-color: transparent;
-    text-shadow: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .hero-heading-canvas {
-        display: none !important;
-    }
-
-    .hero-roles-stack .role-line {
-        transform: translateY(0) !important;
-        transition: none !important;
-    }
-}
-
 /* Rotating Role Bar */
 .hero-rotating-role-bar {
-    position: relative;
-    z-index: 6;
     display: inline-flex;
     align-items: center;
     gap: 10px;
