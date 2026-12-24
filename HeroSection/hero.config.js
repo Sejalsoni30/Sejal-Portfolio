@@ -155,5 +155,23 @@ export const HERO_CONFIG = {
         // Idle Behavior
         idleTimeoutMs: 3000,     // Time before relaxing to center
         breathingAmplitude: 0.45 // Ambient breathing motion in px
+    },
+
+    // Interactive H1 Triangle Particle Heading
+    headingTriangles: {
+        particleGap: 1.85,       // Dense configurable pixel grid gap (CSS px)
+        mobileParticleGap: 1.65, // Crisp dense sampling on compact mobile headings
+        maxParticles: 4200,      // Performance budget cap across ultra-wide displays
+        triangleRadiusMin: 0.88, // Micro-triangles strictly sized to preserve counter holes
+        triangleRadiusMax: 1.28,
+        palette: ['#2b44b8', '#3b5bdb', '#4c6ef5', '#5c7cfa', '#748ffc'],
+        springStiffness: 0.24,   // Snappy spring back to home coordinates on hover
+        springDamping: 0.68,
+        scatterStiffness: 0.02,  // Smooth drift outward when cursor removed / idle
+        scatterDamping: 0.88,
+        scatterDistanceMin: 68,
+        scatterDistanceMax: 195,
+        padX: 52,
+        padY: 56
     }
 };

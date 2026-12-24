@@ -13,6 +13,7 @@
 
 import { HERO_CONFIG } from './hero.config.js';
 import { EyeTracker } from './EyeTracker.js';
+import { HeroHeadingTriangles } from './HeroHeadingTriangles.js';
 
 export class HeroSection {
     constructor() {
@@ -23,6 +24,7 @@ export class HeroSection {
         this.spotlightEl = document.getElementById('hero-cursor-spotlight');
 
         this.eyeTracker = null;
+        this.headingTriangles = null;
         this.roleIndex = 0;
         this.charIndex = 0;
         this.isDeleting = false;
@@ -45,8 +47,12 @@ export class HeroSection {
             );
         }
 
-        // 2. Initialize Kinetic Entrance
+        // 2. Initialize Kinetic Entrance & Interactive Triangle Heading
         this.initKineticEntrance();
+        const headingEl = this.heroEl.querySelector('.hero-roles-stack');
+        if (headingEl) {
+            this.headingTriangles = new HeroHeadingTriangles(headingEl, HERO_CONFIG.headingTriangles);
+        }
 
         // 3. Initialize Rotating Role Subtitle
         this.initRotatingRoles();
@@ -240,6 +246,9 @@ export class HeroSection {
     destroy() {
         if (this.eyeTracker) {
             this.eyeTracker.stop();
+        }
+        if (this.headingTriangles) {
+            this.headingTriangles.destroy();
         }
         if (this.roleTimer) {
             clearTimeout(this.roleTimer);
