@@ -7,8 +7,6 @@ I built this interactive portfolio to showcase my full-stack systems, AI applica
 ![Hosted on Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?style=flat-square&logo=vercel)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3b82f6?style=flat-square)](LICENSE)
 
-![Scroll reveal animation demo](assets/images/scroll-demo.gif)
-
 ---
 
 ## ✨ Features
