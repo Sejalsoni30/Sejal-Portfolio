@@ -354,7 +354,7 @@ body:not(.light-mode) .interactive-portrait-stage {
     filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.85));
 }
 
-/* Photoreal High-DPI Picture & Responsive Fallback */
+/* Photoreal High-DPI Poster & Transparent Video Fadeout */
 .hero-portrait-picture {
     position: absolute;
     inset: 0;
@@ -365,7 +365,21 @@ body:not(.light-mode) .interactive-portrait-stage {
     align-items: flex-end;
     pointer-events: none;
     z-index: 1;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.28s ease;
+}
+
+.interactive-portrait-stage.video-ready .hero-portrait-picture {
+    opacity: 0;
+}
+
+/* Keep source video decode active without rendering raw stacked alpha strips directly */
+.hero-portrait-video {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0.001;
+    pointer-events: none;
+    overflow: hidden;
 }
 
 .hero-portrait-img {
@@ -398,11 +412,10 @@ body:not(.light-mode) .interactive-portrait-stage {
 
 /* ==========================================================================
    FLOATING STAT CHIPS: Positioned Outside the Face Area (Shoulder/Chest)
-   Z-Index 2 (Behind Cutout Face, Above Background Lettering)
    ========================================================================== */
 .hero-stat-chip {
     position: absolute;
-    z-index: 2;
+    z-index: 5;
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -444,25 +457,22 @@ body.light-mode .hero-stat-chip {
     font-weight: 500;
 }
 
-/* Specific Placements: Outside the face, at shoulder & chest level */
-/* 1. "12+ Projects Shipped": Left of shoulder/chest level (Y ~50%, X outside left) */
+/* Specific Placements: Clear of face/hair silhouette, outside shoulder & lower lapel */
 .chip-top-left {
-    top: 50%;
-    left: -8%;
+    top: 46%;
+    left: -12%;
     animation: floatChip1 5.2s ease-in-out infinite;
 }
 
-/* 2. "Open for Work": Right of shoulder/chest level (Y ~54%, X outside right) */
 .chip-top-right {
-    top: 54%;
-    right: -8%;
+    top: 52%;
+    right: -10%;
     animation: floatChip3 5.6s ease-in-out infinite;
 }
 
-/* 3. "MERN + AI Architectures": Lower torso / waist level (Y ~84%, X outside left) */
 .chip-bottom-left {
-    bottom: 12%;
-    left: -2%;
+    bottom: 14%;
+    left: -10%;
     animation: floatChip2 6.1s ease-in-out infinite;
 }
 

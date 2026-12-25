@@ -12,11 +12,13 @@
  */
 
 import { HERO_CONFIG } from './hero.config.js';
-import { EyeTracker } from './EyeTracker.js';
+import { HeroVideoPlayer } from './HeroVideoPlayer.js';
 
 export class HeroSection {
     constructor() {
         this.heroEl = document.getElementById('hero');
+        this.stageEl = document.getElementById('hero-portrait-stage');
+        this.videoEl = document.getElementById('hero-portrait-video');
         this.canvasEl = document.getElementById('hero-portrait-canvas');
         this.portraitWrap = document.getElementById('towering-portrait-wrap');
         this.wordmark = document.getElementById('towering-wordmark');
@@ -35,10 +37,12 @@ export class HeroSection {
     init() {
         if (!this.heroEl) return;
 
-        // 1. Initialize Canvas Eye Tracker
-        if (this.canvasEl) {
-            this.eyeTracker = new EyeTracker(
+        // 1. Initialize Transparent Hero Video Stage (with instant poster + WebGL alpha compositing)
+        if (this.canvasEl && this.videoEl) {
+            this.eyeTracker = new HeroVideoPlayer(
                 this.canvasEl,
+                this.videoEl,
+                this.stageEl,
                 this.portraitWrap,
                 this.wordmark,
                 HERO_CONFIG.eyeTracking

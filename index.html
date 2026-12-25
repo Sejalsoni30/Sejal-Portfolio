@@ -17,7 +17,7 @@
     <meta property="og:description"
         content="Cinematic portfolio of Sejal Soni: full-stack web applications, technical precision, and scalable architectures.">
     <meta property="og:url" content="https://sejalsoni.xyz/">
-    <meta property="og:image" content="https://sejalsoni.xyz/assets/images/hero/hero-cutout.png">
+    <meta property="og:image" content="https://sejalsoni.xyz/assets/images/hero/sejal-hero-poster.png">
 
     <title>Sejal Soni — Full-Stack Developer & Systems Architect</title>
 
@@ -258,14 +258,16 @@
                 <!-- CENTER COLUMN: Main Visual Focus (Portrait Stage) -->
                 <div class="hero-col hero-col-center">
                     <div class="towering-portrait-wrap" id="towering-portrait-wrap">
-                        <div class="interactive-portrait-stage" id="hero-portrait-stage" title="Interactive Eye-Tracking Portrait">
-                            <!-- Photoreal High-DPI Picture (Instant Display & Non-Canvas Fallback) -->
+                        <div class="interactive-portrait-stage" id="hero-portrait-stage" title="Sejal Soni">
+                            <!-- Instant Poster Frame (Zero Layout Shift & Reduced-Motion Fallback) -->
                             <picture class="hero-portrait-picture" id="hero-portrait-picture">
-                                <source type="image/webp" srcset="assets/images/hero/hero-cutout.webp 1x, assets/images/hero/hero-cutout-2x.webp 2x">
-                                <img src="assets/images/hero/hero-cutout.png" alt="Portrait of Sejal Soni" class="hero-portrait-img" width="1024" height="1024" fetchpriority="high" decoding="async">
+                                <source type="image/webp" srcset="assets/images/hero/sejal-hero-poster.webp">
+                                <img src="assets/images/hero/sejal-hero-poster.png" alt="Portrait of Sejal Soni" class="hero-portrait-img" width="540" height="540" fetchpriority="high" decoding="async">
                             </picture>
-                            <!-- 60fps HTML5 Canvas Portrait Layer -->
-                            <canvas class="hero-portrait-canvas" id="hero-portrait-canvas" width="1024" height="1024" aria-label="Portrait of Sejal Soni with interactive eye tracking"></canvas>
+                            <!-- Background-Removed Hero Video Stream (Decoded into Alpha Canvas) -->
+                            <video class="hero-portrait-video" id="hero-portrait-video" src="assets/images/hero/sejal-hero.webm" autoplay loop muted playsinline preload="auto" aria-hidden="true"></video>
+                            <!-- Alpha-Composited Canvas Portrait Layer -->
+                            <canvas class="hero-portrait-canvas" id="hero-portrait-canvas" width="540" height="540" role="img" aria-label="Portrait video of Sejal Soni"></canvas>
                         </div>
 
                         <!-- Floating Interactive Stat Chips (Positioned relative to portrait wrapper) -->
