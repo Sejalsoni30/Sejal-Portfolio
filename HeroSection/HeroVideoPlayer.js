@@ -1,9 +1,8 @@
 /**
  * HeroVideoPlayer.js
  * Renders a stacked-alpha transparent video (top RGB, bottom alpha matte)
- * onto the hero canvas using WebGL with a 2D-canvas software fallback.
- * Preserves instant poster first-paint, mouse parallax depth, viewport
- * pause/resume, and prefers-reduced-motion accessibility.
+ * onto the hero canvas using WebGL with a 2D-canvas software fallback,
+ * paired with lossless synchronized M4A voice playback & accessible sound toggle.
  */
 
 const VERTEX_SHADER = `
@@ -28,9 +27,11 @@ const FRAGMENT_SHADER = `
 `;
 
 export class HeroVideoPlayer {
-    constructor(canvasEl, videoEl, stageEl, portraitWrapEl, wordmarkEl, config = {}) {
+    constructor(canvasEl, videoEl, audioEl, soundBtnEl, stageEl, portraitWrapEl, wordmarkEl, config = {}) {
         this.canvas = canvasEl;
         this.video = videoEl;
+        this.audio = audioEl;
+        this.soundBtn = soundBtnEl;
         this.stage = stageEl;
         this.portraitWrap = portraitWrapEl;
         this.wordmark = wordmarkEl;
@@ -40,6 +41,9 @@ export class HeroVideoPlayer {
         this.destroyed = false;
         this.isInView = true;
         this.hasDrawnFirstFrame = false;
+
+        this.userMuted = false;
+        this.audioUnlocked = false;
 
         this.gl = null;
         this.tex = null;
@@ -60,6 +64,9 @@ export class HeroVideoPlayer {
         this.boundMouseMove = this.onMouseMove.bind(this);
         this.boundMouseLeave = this.onMouseLeave.bind(this);
         this.boundMotionChange = this.onMotionChange.bind(this);
+        this.boundSoundToggle = this.onToggleSound.bind(this);
+        this.boundGestureUnlock = this.onFirstGesture.bind(this);
+        this.boundVisibilityChange = this.onVisibilityChange.bind(this);
 
         this.init();
     }
@@ -68,6 +75,7 @@ export class HeroVideoPlayer {
         if (!this.canvas || !this.video) return;
 
         this.bindParallax();
+        this.bindAudioControls();
 
         if (this.motionQuery?.matches) {
             this.showPosterOnly();
@@ -95,9 +103,8 @@ export class HeroVideoPlayer {
         const tryPlay = () => {
             if (this.destroyed || this.motionQuery?.matches || !this.isInView) return;
             const p = this.video.play?.();
-            if (p && typeof p.catch === 'function') {
-                p.catch(() => {
-                    // Keep poster visible cleanly if autoplay is blocked by browser policy
+            if (p && typeof p.then === 'function') {
+                p.then(() => this.tryAutoStartAudio()).catch(() => {
                     if (!this.hasDrawnFirstFrame) this.showPosterOnly();
                 });
             }
@@ -111,6 +118,124 @@ export class HeroVideoPlayer {
         }
 
         this.rafId = requestAnimationFrame(() => this.loop());
+    }
+
+    bindAudioControls() {
+        if (!this.audio) return;
+
+        this.audio.loop = true;
+        this.audio.volume = 1.0;
+
+        this.soundBtn?.addEventListener('click', this.boundSoundToggle);
+        this.stage?.addEventListener('click', this.boundSoundToggle);
+        document.addEventListener('pointerdown', this.boundGestureUnlock, { passive: true });
+        document.addEventListener('keydown', this.boundGestureUnlock, { passive: true });
+        document.addEventListener('visibilitychange', this.boundVisibilityChange);
+
+        this.updateSoundUI(false);
+    }
+
+    isLoaderBlocking() {
+        const loader = document.getElementById('loader');
+        if (!loader) return false;
+        if (loader.classList.contains('loader-finished')) return false;
+        return getComputedStyle(loader).display !== 'none';
+    }
+
+    syncAudioToVideo() {
+        if (!this.audio || !this.video) return;
+        const vidDur = this.video.duration;
+        const audDur = this.audio.duration;
+        const target = (Number.isFinite(audDur) && audDur > 0)
+            ? (this.video.currentTime % audDur)
+            : (Number.isFinite(vidDur) && vidDur > 0 ? this.video.currentTime : 0);
+
+        if (Math.abs((this.audio.currentTime || 0) - target) > 0.14) {
+            try {
+                this.audio.currentTime = target;
+            } catch {}
+        }
+    }
+
+    async playSyncedAudio(fromUserGesture = false) {
+        if (!this.audio || this.destroyed || this.motionQuery?.matches) return false;
+        if (!this.isInView || (!fromUserGesture && (this.userMuted || this.isLoaderBlocking()))) {
+            return false;
+        }
+
+        this.syncAudioToVideo();
+        this.audio.muted = false;
+
+        try {
+            await this.audio.play();
+            this.audioUnlocked = true;
+            this.userMuted = false;
+            this.syncAudioToVideo();
+            this.updateSoundUI(true);
+            return true;
+        } catch {
+            this.updateSoundUI(false);
+            return false;
+        }
+    }
+
+    tryAutoStartAudio() {
+        if (this.userMuted || this.audioUnlocked) return;
+        if (this.isLoaderBlocking()) {
+            setTimeout(() => {
+                if (!this.destroyed && !this.userMuted && !this.audioUnlocked) {
+                    this.tryAutoStartAudio();
+                }
+            }, 600);
+            return;
+        }
+        this.playSyncedAudio(false);
+    }
+
+    onFirstGesture(e) {
+        if (this.destroyed || this.userMuted || this.audioUnlocked) return;
+        if (this.soundBtn?.contains(e.target) || this.stage?.contains(e.target)) return;
+        if (!this.isInView || this.isLoaderBlocking()) return;
+        this.playSyncedAudio(true);
+    }
+
+    onToggleSound(e) {
+        e?.stopPropagation?.();
+        if (!this.audio) return;
+
+        const isPlaying = !this.audio.paused && !this.audio.muted;
+        if (isPlaying) {
+            this.userMuted = true;
+            this.audio.pause();
+            this.updateSoundUI(false);
+        } else {
+            this.userMuted = false;
+            if (this.video?.paused && this.isInView) {
+                this.video.play?.().catch(() => {});
+            }
+            this.playSyncedAudio(true);
+        }
+    }
+
+    onVisibilityChange() {
+        if (!this.audio || !this.video) return;
+        if (document.hidden) {
+            try { this.audio.pause(); } catch {}
+        } else if (this.isInView && !this.userMuted && this.audioUnlocked && !this.motionQuery?.matches) {
+            this.playSyncedAudio(false);
+        }
+    }
+
+    updateSoundUI(isLive) {
+        if (!this.soundBtn) return;
+        const label = this.soundBtn.querySelector('.sound-label');
+        this.soundBtn.classList.toggle('is-live', isLive);
+        this.soundBtn.classList.toggle('is-muted', !isLive);
+        this.soundBtn.setAttribute('aria-pressed', String(isLive));
+        this.soundBtn.setAttribute('aria-label', isLive ? "Mute Sejal's intro voice" : "Unmute Sejal's intro voice");
+        if (label) {
+            label.textContent = isLive ? 'Voice On' : 'Tap for Voice';
+        }
     }
 
     initWebGL() {
@@ -223,6 +348,10 @@ export class HeroVideoPlayer {
         if (this.video) {
             try { this.video.pause(); } catch {}
         }
+        if (this.audio) {
+            try { this.audio.pause(); } catch {}
+        }
+        this.updateSoundUI(false);
         this.stage?.classList.remove('video-ready');
     }
 
@@ -235,8 +364,12 @@ export class HeroVideoPlayer {
             if (this.motionQuery?.matches) return;
             if (this.isInView) {
                 this.video?.play?.().catch(() => {});
+                if (!this.userMuted && this.audioUnlocked) {
+                    this.playSyncedAudio(false);
+                }
             } else {
                 this.video?.pause?.();
+                this.audio?.pause?.();
             }
         }, { threshold: 0.05 });
         this.observer.observe(this.stage);
@@ -263,6 +396,9 @@ export class HeroVideoPlayer {
             this.showPosterOnly();
         } else if (this.isInView) {
             this.video?.play?.().catch(() => {});
+            if (!this.userMuted && this.audioUnlocked) {
+                this.playSyncedAudio(false);
+            }
         }
     }
 
@@ -315,6 +451,9 @@ export class HeroVideoPlayer {
                 this.hasDrawnFirstFrame = true;
                 this.stage?.classList.add('video-ready');
             }
+            if (this.audio && !this.audio.paused && !this.audio.muted) {
+                this.syncAudioToVideo();
+            }
         }
         this.updateParallax();
         this.rafId = requestAnimationFrame(() => this.loop());
@@ -324,6 +463,11 @@ export class HeroVideoPlayer {
         this.destroyed = true;
         if (this.rafId) cancelAnimationFrame(this.rafId);
         if (this.observer) this.observer.disconnect();
+        this.soundBtn?.removeEventListener('click', this.boundSoundToggle);
+        this.stage?.removeEventListener('click', this.boundSoundToggle);
+        document.removeEventListener('pointerdown', this.boundGestureUnlock);
+        document.removeEventListener('keydown', this.boundGestureUnlock);
+        document.removeEventListener('visibilitychange', this.boundVisibilityChange);
         if (typeof window !== 'undefined') {
             window.removeEventListener('mousemove', this.boundMouseMove);
             document.removeEventListener('mouseleave', this.boundMouseLeave);
@@ -333,6 +477,9 @@ export class HeroVideoPlayer {
         }
         if (this.video) {
             try { this.video.pause(); } catch {}
+        }
+        if (this.audio) {
+            try { this.audio.pause(); } catch {}
         }
     }
 }
