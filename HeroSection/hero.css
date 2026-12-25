@@ -335,7 +335,6 @@ body.light-mode .hero-rotating-role-bar {
     margin-bottom: 0;
     user-select: none;
     -webkit-user-select: none;
-    cursor: pointer;
     display: flex;
     justify-content: center;
     align-items: flex-end;
@@ -456,96 +455,6 @@ body.light-mode .hero-stat-chip {
     letter-spacing: 0.03em;
     color: var(--text-primary);
     font-weight: 500;
-}
-
-/* Portrait Voice Sound Toggle Pill */
-.hero-sound-toggle {
-    position: absolute;
-    bottom: 14%;
-    right: -8%;
-    z-index: 6;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 6px 13px;
-    border-radius: 999px;
-    background: rgba(18, 18, 24, 0.86);
-    border: 1px solid rgba(255, 59, 31, 0.42);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), 0 0 16px rgba(255, 59, 31, 0.16);
-    color: var(--text-primary);
-    font-family: var(--font-mono, 'JetBrains Mono', monospace);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    cursor: pointer;
-    transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
-    white-space: nowrap;
-}
-
-body.light-mode .hero-sound-toggle {
-    background: rgba(255, 255, 255, 0.92);
-    border-color: rgba(230, 46, 18, 0.35);
-    color: #111111;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.09);
-}
-
-.hero-sound-toggle:hover {
-    transform: translateY(-2px) scale(1.03);
-    border-color: var(--accent-ember, #ff3b1f);
-}
-
-.hero-sound-toggle .sound-eq {
-    display: none;
-    align-items: flex-end;
-    gap: 2px;
-    height: 11px;
-}
-
-.hero-sound-toggle .sound-eq span {
-    width: 2px;
-    height: 5px;
-    border-radius: 99px;
-    background: var(--accent-ember, #ff3b1f);
-    animation: heroEqBar 0.75s ease-in-out infinite alternate;
-}
-
-.hero-sound-toggle .sound-eq span:nth-child(2) {
-    height: 10px;
-    animation-delay: 0.18s;
-}
-
-.hero-sound-toggle .sound-eq span:nth-child(3) {
-    height: 7px;
-    animation-delay: 0.35s;
-}
-
-@keyframes heroEqBar {
-    from { transform: scaleY(0.35); }
-    to { transform: scaleY(1); }
-}
-
-.hero-sound-toggle .sound-icon-muted {
-    font-size: 0.78rem;
-    color: var(--accent-ember, #ff3b1f);
-}
-
-.hero-sound-toggle.is-live {
-    border-color: rgba(16, 185, 129, 0.5);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), 0 0 18px rgba(16, 185, 129, 0.18);
-}
-
-.hero-sound-toggle.is-live .sound-eq {
-    display: inline-flex;
-}
-
-.hero-sound-toggle.is-live .sound-eq span {
-    background: #10b981;
-}
-
-.hero-sound-toggle.is-live .sound-icon-muted {
-    display: none;
 }
 
 /* Specific Placements: Clear of face/hair silhouette, outside shoulder & lower lapel */
@@ -885,10 +794,9 @@ body.light-mode .hero-bottom-bar {
         margin: 0 auto;
     }
 
-    /* Keep floating portrait badges & sound toggle cleanly docked beneath the torso on mobile
+    /* Keep floating portrait badges cleanly docked beneath the torso on mobile
        so they never collide with the face or clip past 320px/375px edges */
-    .hero-stat-chip,
-    .hero-sound-toggle {
+    .hero-stat-chip {
         position: static;
         padding: 5px 10px;
         backdrop-filter: blur(12px);
@@ -896,14 +804,9 @@ body.light-mode .hero-bottom-bar {
         animation: none !important;
     }
 
-    .hero-sound-toggle {
-        font-size: 0.68rem;
-    }
-
     .chip-top-left,
     .chip-top-right,
-    .chip-bottom-left,
-    .hero-sound-toggle {
+    .chip-bottom-left {
         top: auto;
         right: auto;
         bottom: auto;

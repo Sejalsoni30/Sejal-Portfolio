@@ -2,7 +2,7 @@
  * HeroVideoPlayer.js
  * Renders a stacked-alpha transparent video (top RGB, bottom alpha matte)
  * onto the hero canvas using WebGL with a 2D-canvas software fallback,
- * paired with lossless synchronized M4A voice playback & accessible sound toggle.
+ * paired with lossless synchronized M4A audio playback always kept on.
  */
 
 const VERTEX_SHADER = `
@@ -27,11 +27,10 @@ const FRAGMENT_SHADER = `
 `;
 
 export class HeroVideoPlayer {
-    constructor(canvasEl, videoEl, audioEl, soundBtnEl, stageEl, portraitWrapEl, wordmarkEl, config = {}) {
+    constructor(canvasEl, videoEl, audioEl, stageEl, portraitWrapEl, wordmarkEl, config = {}) {
         this.canvas = canvasEl;
         this.video = videoEl;
         this.audio = audioEl;
-        this.soundBtn = soundBtnEl;
         this.stage = stageEl;
         this.portraitWrap = portraitWrapEl;
         this.wordmark = wordmarkEl;
@@ -41,9 +40,8 @@ export class HeroVideoPlayer {
         this.destroyed = false;
         this.isInView = true;
         this.hasDrawnFirstFrame = false;
-
-        this.userMuted = false;
         this.audioUnlocked = false;
+        this.loaderPollId = null;
 
         this.gl = null;
         this.tex = null;
@@ -64,7 +62,6 @@ export class HeroVideoPlayer {
         this.boundMouseMove = this.onMouseMove.bind(this);
         this.boundMouseLeave = this.onMouseLeave.bind(this);
         this.boundMotionChange = this.onMotionChange.bind(this);
-        this.boundSoundToggle = this.onToggleSound.bind(this);
         this.boundGestureUnlock = this.onFirstGesture.bind(this);
         this.boundVisibilityChange = this.onVisibilityChange.bind(this);
 
@@ -75,7 +72,7 @@ export class HeroVideoPlayer {
         if (!this.canvas || !this.video) return;
 
         this.bindParallax();
-        this.bindAudioControls();
+        this.initAlwaysOnAudio();
 
         if (this.motionQuery?.matches) {
             this.showPosterOnly();
@@ -120,19 +117,25 @@ export class HeroVideoPlayer {
         this.rafId = requestAnimationFrame(() => this.loop());
     }
 
-    bindAudioControls() {
+    initAlwaysOnAudio() {
         if (!this.audio) return;
 
         this.audio.loop = true;
+        this.audio.muted = false;
         this.audio.volume = 1.0;
 
-        this.soundBtn?.addEventListener('click', this.boundSoundToggle);
-        this.stage?.addEventListener('click', this.boundSoundToggle);
-        document.addEventListener('pointerdown', this.boundGestureUnlock, { passive: true });
-        document.addEventListener('keydown', this.boundGestureUnlock, { passive: true });
+        document.addEventListener('pointerdown', this.boundGestureUnlock, { capture: true, passive: true });
+        document.addEventListener('touchstart', this.boundGestureUnlock, { capture: true, passive: true });
+        document.addEventListener('keydown', this.boundGestureUnlock, { capture: true, passive: true });
+        document.addEventListener('click', this.boundGestureUnlock, { capture: true, passive: true });
         document.addEventListener('visibilitychange', this.boundVisibilityChange);
+    }
 
-        this.updateSoundUI(false);
+    removeGestureListeners() {
+        document.removeEventListener('pointerdown', this.boundGestureUnlock, { capture: true });
+        document.removeEventListener('touchstart', this.boundGestureUnlock, { capture: true });
+        document.removeEventListener('keydown', this.boundGestureUnlock, { capture: true });
+        document.removeEventListener('click', this.boundGestureUnlock, { capture: true });
     }
 
     isLoaderBlocking() {
@@ -158,83 +161,49 @@ export class HeroVideoPlayer {
     }
 
     async playSyncedAudio(fromUserGesture = false) {
-        if (!this.audio || this.destroyed || this.motionQuery?.matches) return false;
-        if (!this.isInView || (!fromUserGesture && (this.userMuted || this.isLoaderBlocking()))) {
+        if (!this.audio || this.destroyed || this.motionQuery?.matches || !this.isInView) {
+            return false;
+        }
+        if (!fromUserGesture && this.isLoaderBlocking()) {
             return false;
         }
 
         this.syncAudioToVideo();
         this.audio.muted = false;
+        this.audio.volume = 1.0;
 
         try {
             await this.audio.play();
             this.audioUnlocked = true;
-            this.userMuted = false;
             this.syncAudioToVideo();
-            this.updateSoundUI(true);
+            this.removeGestureListeners();
             return true;
         } catch {
-            this.updateSoundUI(false);
             return false;
         }
     }
 
     tryAutoStartAudio() {
-        if (this.userMuted || this.audioUnlocked) return;
+        if (this.destroyed || this.audioUnlocked) return;
         if (this.isLoaderBlocking()) {
-            setTimeout(() => {
-                if (!this.destroyed && !this.userMuted && !this.audioUnlocked) {
-                    this.tryAutoStartAudio();
-                }
-            }, 600);
+            clearTimeout(this.loaderPollId);
+            this.loaderPollId = setTimeout(() => this.tryAutoStartAudio(), 400);
             return;
         }
         this.playSyncedAudio(false);
     }
 
-    onFirstGesture(e) {
-        if (this.destroyed || this.userMuted || this.audioUnlocked) return;
-        if (this.soundBtn?.contains(e.target) || this.stage?.contains(e.target)) return;
-        if (!this.isInView || this.isLoaderBlocking()) return;
+    onFirstGesture() {
+        if (this.destroyed || this.audioUnlocked || !this.isInView) return;
         this.playSyncedAudio(true);
-    }
-
-    onToggleSound(e) {
-        e?.stopPropagation?.();
-        if (!this.audio) return;
-
-        const isPlaying = !this.audio.paused && !this.audio.muted;
-        if (isPlaying) {
-            this.userMuted = true;
-            this.audio.pause();
-            this.updateSoundUI(false);
-        } else {
-            this.userMuted = false;
-            if (this.video?.paused && this.isInView) {
-                this.video.play?.().catch(() => {});
-            }
-            this.playSyncedAudio(true);
-        }
     }
 
     onVisibilityChange() {
         if (!this.audio || !this.video) return;
         if (document.hidden) {
             try { this.audio.pause(); } catch {}
-        } else if (this.isInView && !this.userMuted && this.audioUnlocked && !this.motionQuery?.matches) {
+        } else if (this.isInView && !this.motionQuery?.matches) {
             this.playSyncedAudio(false);
-        }
-    }
-
-    updateSoundUI(isLive) {
-        if (!this.soundBtn) return;
-        const label = this.soundBtn.querySelector('.sound-label');
-        this.soundBtn.classList.toggle('is-live', isLive);
-        this.soundBtn.classList.toggle('is-muted', !isLive);
-        this.soundBtn.setAttribute('aria-pressed', String(isLive));
-        this.soundBtn.setAttribute('aria-label', isLive ? "Mute Sejal's intro voice" : "Unmute Sejal's intro voice");
-        if (label) {
-            label.textContent = isLive ? 'Voice On' : 'Tap for Voice';
         }
     }
 
@@ -351,7 +320,6 @@ export class HeroVideoPlayer {
         if (this.audio) {
             try { this.audio.pause(); } catch {}
         }
-        this.updateSoundUI(false);
         this.stage?.classList.remove('video-ready');
     }
 
@@ -364,9 +332,7 @@ export class HeroVideoPlayer {
             if (this.motionQuery?.matches) return;
             if (this.isInView) {
                 this.video?.play?.().catch(() => {});
-                if (!this.userMuted && this.audioUnlocked) {
-                    this.playSyncedAudio(false);
-                }
+                this.playSyncedAudio(false);
             } else {
                 this.video?.pause?.();
                 this.audio?.pause?.();
@@ -396,9 +362,7 @@ export class HeroVideoPlayer {
             this.showPosterOnly();
         } else if (this.isInView) {
             this.video?.play?.().catch(() => {});
-            if (!this.userMuted && this.audioUnlocked) {
-                this.playSyncedAudio(false);
-            }
+            this.playSyncedAudio(false);
         }
     }
 
@@ -461,12 +425,10 @@ export class HeroVideoPlayer {
 
     stop() {
         this.destroyed = true;
+        clearTimeout(this.loaderPollId);
         if (this.rafId) cancelAnimationFrame(this.rafId);
         if (this.observer) this.observer.disconnect();
-        this.soundBtn?.removeEventListener('click', this.boundSoundToggle);
-        this.stage?.removeEventListener('click', this.boundSoundToggle);
-        document.removeEventListener('pointerdown', this.boundGestureUnlock);
-        document.removeEventListener('keydown', this.boundGestureUnlock);
+        this.removeGestureListeners();
         document.removeEventListener('visibilitychange', this.boundVisibilityChange);
         if (typeof window !== 'undefined') {
             window.removeEventListener('mousemove', this.boundMouseMove);

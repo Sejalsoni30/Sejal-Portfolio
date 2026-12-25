@@ -20,7 +20,6 @@ export class HeroSection {
         this.stageEl = document.getElementById('hero-portrait-stage');
         this.videoEl = document.getElementById('hero-portrait-video');
         this.audioEl = document.getElementById('hero-portrait-audio');
-        this.soundBtnEl = document.getElementById('hero-sound-toggle');
         this.canvasEl = document.getElementById('hero-portrait-canvas');
         this.portraitWrap = document.getElementById('towering-portrait-wrap');
         this.wordmark = document.getElementById('towering-wordmark');
@@ -39,13 +38,12 @@ export class HeroSection {
     init() {
         if (!this.heroEl) return;
 
-        // 1. Initialize Transparent Hero Video Stage (with synchronized audio + instant poster fallback)
+        // 1. Initialize Transparent Hero Video Stage (with synchronized always-on audio & poster fallback)
         if (this.canvasEl && this.videoEl) {
             this.eyeTracker = new HeroVideoPlayer(
                 this.canvasEl,
                 this.videoEl,
                 this.audioEl,
-                this.soundBtnEl,
                 this.stageEl,
                 this.portraitWrap,
                 this.wordmark,
