@@ -256,7 +256,6 @@ function initInquiryForm() {
     const submitBtn = document.getElementById('inquiry-submit-btn');
     const statusMsg = document.getElementById('inquiry-status');
     const fallbackBox = document.getElementById('inquiry-fallback-box');
-    const fallbackWaBtn = document.getElementById('fallback-wa-btn');
     const fallbackMailBtn = document.getElementById('fallback-mail-btn');
 
     if (!form || !submitBtn || !statusMsg) return;
@@ -292,24 +291,13 @@ function initInquiryForm() {
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<span>Processing Inquiry...</span> <i class="fa-solid fa-circle-notch fa-spin"></i>';
 
-        // Prepare pre-filled WhatsApp & Email parameters
-        const waText = encodeURIComponent(
-            `*New Project Inquiry via Portfolio*\n\n` +
-            `• *Name:* ${name}\n` +
-            `• *Email:* ${email}\n` +
-            (phone ? `• *Phone / WhatsApp:* ${phone}\n` : '') +
-            `• *Service:* ${service}\n` +
-            `• *Budget:* ${budget}\n\n` +
-            `• *Project Details:*\n${details}`
-        );
-        const waUrl = `https://wa.me/919302317475?text=${waText}`;
-
+        // Prepare pre-filled Email fallback parameters
         const mailSubject = encodeURIComponent(`Project Inquiry: ${service} - ${name}`);
         const mailBody = encodeURIComponent(
             `Hi Sejal,\n\nI would like to inquire about your services:\n\n` +
             `Name: ${name}\n` +
             `Email: ${email}\n` +
-            (phone ? `Phone / WhatsApp: ${phone}\n` : '') +
+            (phone ? `Phone: ${phone}\n` : '') +
             `Service Required: ${service}\n` +
             `Budget: ${budget}\n\n` +
             `Project Details:\n${details}\n\n` +
@@ -317,7 +305,6 @@ function initInquiryForm() {
         );
         const mailUrl = `mailto:sejalsoni372@gmail.com?subject=${mailSubject}&body=${mailBody}`;
 
-        if (fallbackWaBtn) fallbackWaBtn.href = waUrl;
         if (fallbackMailBtn) fallbackMailBtn.href = mailUrl;
 
         try {
@@ -356,7 +343,7 @@ function initInquiryForm() {
         } catch (err) {
             console.warn('Backend sync note:', err);
             // Informative, honest error status with one-click direct delivery
-            showStatus('Inquiry recorded locally! To ensure instant delivery, please click below to send directly via WhatsApp or Email:', 'error');
+            showStatus('Inquiry recorded locally! To ensure instant delivery, please click below to send directly via Email:', 'error');
             if (fallbackBox) fallbackBox.classList.add('visible');
         } finally {
             submitBtn.disabled = false;
