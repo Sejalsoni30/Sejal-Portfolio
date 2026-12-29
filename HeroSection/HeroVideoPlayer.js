@@ -41,6 +41,7 @@ export class HeroVideoPlayer {
         this.isInView = true;
         this.hasDrawnFirstFrame = false;
         this.audioUnlocked = false;
+        this.playToken = 0;
         this.loaderPollId = null;
 
         this.gl = null;
@@ -125,7 +126,9 @@ export class HeroVideoPlayer {
         this.audio.volume = 1.0;
 
         document.addEventListener('pointerdown', this.boundGestureUnlock, { capture: true, passive: true });
+        document.addEventListener('pointerup', this.boundGestureUnlock, { capture: true, passive: true });
         document.addEventListener('touchstart', this.boundGestureUnlock, { capture: true, passive: true });
+        document.addEventListener('touchend', this.boundGestureUnlock, { capture: true, passive: true });
         document.addEventListener('keydown', this.boundGestureUnlock, { capture: true, passive: true });
         document.addEventListener('click', this.boundGestureUnlock, { capture: true, passive: true });
         document.addEventListener('visibilitychange', this.boundVisibilityChange);
@@ -133,7 +136,9 @@ export class HeroVideoPlayer {
 
     removeGestureListeners() {
         document.removeEventListener('pointerdown', this.boundGestureUnlock, { capture: true });
+        document.removeEventListener('pointerup', this.boundGestureUnlock, { capture: true });
         document.removeEventListener('touchstart', this.boundGestureUnlock, { capture: true });
+        document.removeEventListener('touchend', this.boundGestureUnlock, { capture: true });
         document.removeEventListener('keydown', this.boundGestureUnlock, { capture: true });
         document.removeEventListener('click', this.boundGestureUnlock, { capture: true });
     }
@@ -158,6 +163,113 @@ export class HeroVideoPlayer {
                 this.audio.currentTime = target;
             } catch {}
         }
+    }
+
+    restartFromZero() {
+        if (!this.video || !this.audio) return;
+        try { this.video.currentTime = 0; } catch {}
+        try { this.audio.currentTime = 0; } catch {}
+    }
+
+    /**
+     * Tests whether the browser allows immediate unmuted audio playback right now.
+     * Used when the telemetry preloader reaches 100% on initial visit.
+     */
+    async probeAutoplay(timeoutMs = 450) {
+        if (!this.audio || this.destroyed || this.motionQuery?.matches) {
+            return { allowed: true, reason: 'skip' };
+        }
+        if (this.audioUnlocked && !this.audio.paused) {
+            return { allowed: true, reason: 'already-unlocked' };
+        }
+
+        this.audio.loop = true;
+        this.audio.muted = false;
+        this.audio.volume = 1.0;
+        try { this.audio.currentTime = 0; } catch {}
+
+        let playAttempt;
+        try {
+            playAttempt = this.audio.play();
+        } catch (err) {
+            if (err && err.name === 'NotAllowedError') {
+                return { allowed: false, reason: 'blocked' };
+            }
+            return { allowed: true, reason: err?.name || 'error' };
+        }
+
+        if (!playAttempt || typeof playAttempt.then !== 'function') {
+            this.audioUnlocked = !this.audio.paused;
+            return { allowed: true, reason: 'sync-play' };
+        }
+
+        let timedOut = false;
+        const outcome = await Promise.race([
+            playAttempt.then(
+                () => ({ allowed: true, reason: 'played' }),
+                (err) => {
+                    if (err && err.name === 'NotAllowedError') {
+                        return { allowed: false, reason: 'blocked' };
+                    }
+                    return { allowed: true, reason: err?.name || 'error' };
+                }
+            ),
+            new Promise((resolve) => {
+                setTimeout(() => {
+                    timedOut = true;
+                    resolve({ allowed: true, reason: 'timeout' });
+                }, timeoutMs);
+            })
+        ]);
+
+        if (!timedOut && outcome.allowed && outcome.reason === 'played') {
+            this.audioUnlocked = true;
+            this.removeGestureListeners();
+            this.restartFromZero();
+            this.video?.play?.().catch(() => {});
+        }
+        return outcome;
+    }
+
+    /**
+     * Must be invoked synchronously inside a trusted user gesture event (click/tap/keydown)
+     * so Chromium/WebKit/Gecko mark the audio element as unlocked immediately.
+     */
+    unlockFromGesture({ restart = false } = {}) {
+        if (!this.audio || this.destroyed || this.motionQuery?.matches) return false;
+
+        this.audio.loop = true;
+        this.audio.muted = false;
+        this.audio.volume = 1.0;
+
+        if (restart) {
+            this.restartFromZero();
+            this.video?.play?.().catch(() => {});
+        } else {
+            this.syncAudioToVideo();
+        }
+
+        if (this.audioUnlocked) return true;
+
+        const token = ++this.playToken;
+
+        try {
+            const p = this.audio.play();
+            if (p && typeof p.then === 'function') {
+                p.then(() => {
+                    if (this.destroyed || token !== this.playToken) return;
+                    this.audioUnlocked = true;
+                    this.removeGestureListeners();
+                    if (!this.isInView || this.isLoaderBlocking() || this.motionQuery?.matches) {
+                        try { this.audio.pause(); } catch {}
+                    } else {
+                        this.syncAudioToVideo();
+                    }
+                }).catch(() => {});
+            }
+        } catch {}
+
+        return true;
     }
 
     async playSyncedAudio(fromUserGesture = false) {
@@ -187,15 +299,15 @@ export class HeroVideoPlayer {
         if (this.destroyed || this.audioUnlocked) return;
         if (this.isLoaderBlocking()) {
             clearTimeout(this.loaderPollId);
-            this.loaderPollId = setTimeout(() => this.tryAutoStartAudio(), 400);
+            this.loaderPollId = setTimeout(() => this.tryAutoStartAudio(), 300);
             return;
         }
         this.playSyncedAudio(false);
     }
 
     onFirstGesture() {
-        if (this.destroyed || this.audioUnlocked || !this.isInView) return;
-        this.playSyncedAudio(true);
+        if (this.destroyed || this.audioUnlocked || this.isLoaderBlocking()) return;
+        this.unlockFromGesture({ restart: false });
     }
 
     onVisibilityChange() {

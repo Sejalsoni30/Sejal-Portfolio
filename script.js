@@ -19,12 +19,12 @@ import { HeroSection } from './HeroSection/HeroSection.js';
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
-    initLoader();
+    const heroSection = new HeroSection();
+    initLoader(heroSection);
     initTheme();
     initCustomCursor();
     initNavbarScroll();
     initMobileMenu();
-    new HeroSection();
     initStoryConsole();
     initConstellationSection();
     initSectionOpening();
@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ==========================================================================
    1. CINEMATIC HIGH-TECH TELEMETRY PRELOADER
    ========================================================================== */
-function initLoader() {
+function initLoader(heroSection) {
     const loader = document.getElementById('loader');
     if (!loader) return;
 
@@ -65,6 +65,8 @@ function initLoader() {
     const loaderSpark = document.getElementById('loader-spark');
     const loaderStatus = document.getElementById('loader-status-text');
     const loaderPhase = document.getElementById('loader-phase');
+    const loaderEnterWrap = document.getElementById('loader-enter-wrap');
+    const loaderEnterBtn = document.getElementById('loader-enter-btn');
 
     // Show the cinematic intro only on initial website open per browser session.
     // Skip instantly on internal page navigation, deep-links, or ?preview= params.
@@ -98,6 +100,75 @@ function initLoader() {
 
     let currentStepIdx = -1;
     let progress = 0;
+    let isEntered = false;
+    let awaitingEnter = false;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function completeExperience(fromGesture = false) {
+        if (isEntered) return;
+        isEntered = true;
+        clearInterval(interval);
+
+        loader.removeEventListener('click', onLoaderActivate);
+        loader.removeEventListener('touchend', onLoaderActivate);
+        document.removeEventListener('keydown', onLoaderKeydown);
+
+        if (loaderPercent) {
+            loaderPercent.textContent = '100';
+            loaderPercent.classList.add('is-complete');
+        }
+        if (loaderBar) loaderBar.style.width = '100%';
+        if (loaderSpark) loaderSpark.style.left = '100%';
+        if (loaderPhase) loaderPhase.textContent = 'ONLINE';
+
+        loader.classList.remove('is-awaiting-enter');
+        loader.classList.add('loader-finished');
+        loader.setAttribute('aria-hidden', 'true');
+        document.body.style.overflowY = 'auto';
+
+        // Trigger synchronized voice synchronously inside the trusted click/tap/key gesture
+        if (fromGesture && heroSection?.eyeTracker?.unlockFromGesture) {
+            heroSection.eyeTracker.unlockFromGesture({ restart: true });
+        }
+
+        // If page was loaded with a hash (e.g. #story, #ventures) or ?scroll= param, scroll to it now
+        const scrollParams = new URLSearchParams(window.location.search);
+        const scrollTargetId = scrollParams.get('scroll') || (window.location.hash ? window.location.hash.substring(1) : null);
+        if (scrollTargetId) {
+            const hashTarget = document.getElementById(scrollTargetId);
+            if (hashTarget) {
+                setTimeout(() => {
+                    hashTarget.scrollIntoView({ behavior: 'instant' });
+                    document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right').forEach(el => el.classList.add('active-reveal'));
+                }, 50);
+            }
+        }
+
+        // Staggered shutter transition takes 0.85s + 0.32s = ~1.17s to fully clear
+        setTimeout(() => {
+            loader.style.display = 'none';
+        }, 1200);
+    }
+
+    function onLoaderActivate(e) {
+        if (isEntered) return;
+        if (e && e.type === 'touchend') e.preventDefault();
+        completeExperience(true);
+    }
+
+    function onLoaderKeydown(e) {
+        if (isEntered) return;
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+            if (awaitingEnter || e.key === 'Escape') {
+                e.preventDefault();
+                completeExperience(true);
+            }
+        }
+    }
+
+    loader.addEventListener('click', onLoaderActivate);
+    loader.addEventListener('touchend', onLoaderActivate, { passive: false });
+    document.addEventListener('keydown', onLoaderKeydown);
 
     const interval = setInterval(() => {
         // Organic acceleration cadence
@@ -126,13 +197,13 @@ function initLoader() {
                     if (loaderStatus) {
                         loaderStatus.style.opacity = '0.35';
                         setTimeout(() => {
-                            if (loaderStatus) {
+                            if (loaderStatus && !awaitingEnter) {
                                 loaderStatus.textContent = bootSteps[i].text;
                                 loaderStatus.style.opacity = '1';
                             }
                         }, 70);
                     }
-                    if (loaderPhase) {
+                    if (loaderPhase && !awaitingEnter) {
                         loaderPhase.textContent = bootSteps[i].phase;
                     }
                 }
@@ -145,28 +216,34 @@ function initLoader() {
             if (loaderPercent) loaderPercent.classList.add('is-complete');
             if (loaderPhase) loaderPhase.textContent = 'ONLINE';
 
-            setTimeout(() => {
-                loader.classList.add('loader-finished');
-                document.body.style.overflowY = 'auto';
+            setTimeout(async () => {
+                if (isEntered) return;
 
-                // If page was loaded with a hash (e.g. #story, #ventures) or ?scroll= param, scroll to it now
-                const urlParams = new URLSearchParams(window.location.search);
-                const scrollTargetId = urlParams.get('scroll') || (window.location.hash ? window.location.hash.substring(1) : null);
-                if (scrollTargetId) {
-                    const hashTarget = document.getElementById(scrollTargetId);
-                    if (hashTarget) {
-                        setTimeout(() => {
-                            hashTarget.scrollIntoView({ behavior: 'instant' });
-                            // Trigger reveals
-                            document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right').forEach(el => el.classList.add('active-reveal'));
-                        }, 50);
-                    }
+                // Reduced-motion users keep static poster (no audio required)
+                if (prefersReducedMotion || !heroSection?.eyeTracker?.probeAutoplay) {
+                    completeExperience(false);
+                    return;
                 }
 
-                // Staggered shutter transition takes 0.85s + 0.32s = ~1.17s to fully clear
-                setTimeout(() => {
-                    loader.style.display = 'none';
-                }, 1200);
+                // Probe whether this browser permits unmuted voice autoplay without a click
+                const probe = await heroSection.eyeTracker.probeAutoplay(450);
+                if (isEntered) return;
+
+                if (probe.allowed) {
+                    completeExperience(false);
+                    return;
+                }
+
+                // Browser blocked unmuted cold-load autoplay -> reveal 1-tap Enter CTA so voice plays immediately
+                awaitingEnter = true;
+                loader.classList.add('is-awaiting-enter');
+                if (loaderStatus) loaderStatus.textContent = 'READY · CLICK ANYWHERE TO LAUNCH WITH VOICE';
+                if (loaderPhase) loaderPhase.textContent = 'READY';
+                if (loaderEnterWrap) loaderEnterWrap.setAttribute('aria-hidden', 'false');
+                if (loaderEnterBtn) {
+                    loaderEnterBtn.removeAttribute('tabindex');
+                    try { loaderEnterBtn.focus({ preventScroll: true }); } catch {}
+                }
             }, 180);
         }
     }, 28);

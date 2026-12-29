@@ -524,6 +524,82 @@ html.skip-loader .loader-overlay {
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 18px;
+    transition: opacity 0.2s ease;
+}
+
+.loader-overlay.is-awaiting-enter {
+    cursor: pointer;
+}
+
+.loader-overlay.is-awaiting-enter .loader-mini-pills {
+    display: none;
+}
+
+.loader-enter-wrap {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 22px;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.loader-overlay.is-awaiting-enter .loader-enter-wrap {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.loader-enter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    padding: 13px 28px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 110, 74, 0.72);
+    background: linear-gradient(135deg, #ff3b1f 0%, #ff5a36 100%);
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(255, 59, 31, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.18s ease;
+}
+
+.loader-enter-btn:hover,
+.loader-enter-btn:focus-visible {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 14px 36px rgba(255, 59, 31, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    outline: none;
+}
+
+.enter-pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 10px #ffffff;
+    animation: enterPulseDot 1.3s ease-in-out infinite;
+}
+
+@keyframes enterPulseDot {
+    0%, 100% { transform: scale(0.9); opacity: 0.75; }
+    50% { transform: scale(1.25); opacity: 1; }
+}
+
+.loader-enter-hint {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.68);
 }
 
 .loader-mini-pills span {
@@ -722,6 +798,14 @@ html.skip-loader .loader-overlay {
     }
     .loader-telemetry {
         font-size: 0.64rem;
+    }
+    .loader-enter-btn {
+        padding: 12px 22px;
+        font-size: 0.76rem;
+        letter-spacing: 0.11em;
+    }
+    .loader-enter-hint {
+        font-size: 0.65rem;
     }
 }
 
